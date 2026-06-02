@@ -1,0 +1,42 @@
+<!-- 周趋势图组件 -->
+<view class="weekly-chart">
+  <view class="chart-header">
+    <view class="title">本周步数趋势</view>
+    <view class="summary">
+      <text class="summary-item">累计 {{totalSteps}} 步</text>
+      <text class="summary-item">日均 {{avgSteps}} 步</text>
+    </view>
+  </view>
+
+  <view class="chart-container">
+    <view class="chart">
+      <view 
+        class="bar {{item.achieved ? 'achieved' : ''}}"
+        wx:for="{{dailyRecords}}"
+        wx:key="date"
+        style="height: {{item.height}}px;"
+      >
+        <view class="bar-value">{{item.steps}}</view>
+      </view>
+    </view>
+    <view class="labels">
+      <text class="label" wx:for="{{dailyRecords}}" wx:key="date">{{item.day}}</text>
+    </view>
+  </view>
+
+  <view class="legend">
+    <view class="legend-item">
+      <view class="legend-color achieved"></view>
+      <text class="legend-text">达标日</text>
+    </view>
+    <view class="legend-item">
+      <view class="legend-color normal"></view>
+      <text class="legend-text">未达标</text>
+    </view>
+  </view>
+
+  <view class="achieved-info">
+    <text class="achieved-count">{{achievedDays}}</text>
+    <text class="achieved-text">天达标 / 共{{totalDays}}天</text>
+  </view>
+</view>

@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- 头部日期 -->
+  <view class="header">
+    <text class="date">{{currentDate}}</text>
+  </view>
+
+  <!-- 角色展示区 -->
+  <view class="character-area" bindtap="onCharacterTap">
+    <view class="character-emoji">{{currentCharacterEmoji}}</view>
+    <view class="character-name">{{currentCharacterName}}</view>
+    <view class="character-status">{{characterStatus}}</view>
+  </view>
+
+  <!-- 场景 -->
+  <view class="scene-area">
+    <text>{{currentSceneEmoji}} {{currentSceneName}}</text>
+  </view>
+
+  <!-- 步数卡片 -->
+  <view class="steps-card">
+    <view class="steps-number">{{todaySteps}}</view>
+    <view class="steps-label">今日步数</view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{stepProgress}}%;"></view>
+    </view>
+    <view class="stats">
+      <view class="stat-item">
+        <view class="stat-value">{{dailyGoal}}</view>
+        <view class="stat-label">目标</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value">{{totalSteps}}</view>
+        <view class="stat-label">累计</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value">{{consecutiveDays}}</view>
+        <view class="stat-label">连续</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 按钮区域 -->
+  <view class="button-group">
+    <button class="btn-primary" bindtap="onStartWalk" disabled="{{isLoading}}">
+      {{isLoading ? '获取中...' : '刷新步数'}}
+    </button>
+  </view>
+
+  <!-- 角色列表 -->
+  <view class="section-title">🐾 共走伙伴</view>
+  <view class="characters-grid">
+    <block wx:for="{{characters}}" wx:key="id">
+      <view class="character-card {{item.unlocked ? 'unlocked' : 'locked'}} {{currentCharacter === item.id ? 'selected' : ''}}"
+            bindtap="onSelectCharacter" data-id="{{item.id}}">
+        <view class="character-card-emoji">{{item.emoji}}</view>
+        <view class="character-card-name">{{item.name}}</view>
+        <view class="character-card-status">
+          {{item.unlocked ? '✅ 已解锁' : '🔒 ' + item.unlockSteps + '步解锁'}}
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

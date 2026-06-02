@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>健康问诊助手</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 20px;
+        }
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .mode-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .mode-card:active {
+            transform: scale(0.98);
+        }
+        .mode-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .mode-card h3 {
+            font-size: 18px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .mode-card p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .chat-container {
+            margin-bottom: 16px;
+            min-height: 300px;
+        }
+        .message {
+            margin: 12px 0;
+            padding: 14px 18px;
+            border-radius: 16px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .message.ai {
+            background: #f0f2f5;
+            margin-right: auto;
+            border-bottom-left-radius: 6px;
+        }
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .input-area textarea {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e4e8ec;
+            border-radius: 12px;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            min-height: 52px;
+            font-family: inherit;
+        }
+        .input-area button {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            min-width: 80px;
+        }
+        .input-area button:active {
+            opacity: 0.9;
+        }
+        .input-area button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .risk-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 16px 0;
+        }
+        .risk-card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .risk-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .risk-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+        }
+        .summary, .recommendation {
+            padding: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .progress-bar {
+            height: 5px;
+            background: #e4e8ec;
+            margin-bottom: 16px;
+            border-radius: 3px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+        .hidden {
+            display: none;
+        }
+        .status-bar {
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+        .footer {
+            padding: 16px;
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 健康问诊助手</h1>
+            <p>AI智能健康评估系统</p>
+        </div>
+        <div class="content">
+            <div id="mode-selection">
+                <div class="mode-selector">
+                    <div class="mode-card" onclick="startSymptomFollowup()">
+                        <h3>💬 症状问诊</h3>
+                        <p>描述症状，AI收集信息</p>
+                    </div>
+                    <div class="mode-card green" onclick="startQuickScreening()">
+                        <h3>📋 快速筛查</h3>
+                        <p>日常健康检查</p>
+                    </div>
+                </div>
+            </div>
+            <div id="chat-area" class="hidden">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <div id="chat-container" class="chat-container"></div>
+                <div id="input-area" class="input-area">
+                    <textarea id="user-input" placeholder="请输入您的回答..." rows="2"></textarea>
+                    <button id="send-btn" onclick="sendAnswer()">发送</button>
+                </div>
+            </div>
+            <div class="status-bar" id="status-bar">健康问诊仅供参考，不能替代专业医疗诊断</div>
+        </div>
+        <div class="footer">
+            © 2024 健康问诊助手 | 关爱老人健康
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let sessionId = null;
+        let questionCount = 0;
+
+        function startSymptomFollowup() {
+            startSession('symptom_followup', '头晕');
+        }
+
+        function startQuickScreening() {
+            startSession('quick_screening', '每日健康筛查');
+        }
+
+        async function startSession(mode, initialQuestion) {
+            document.getElementById('mode-selection').classList.add('hidden');
+            document.getElementById('chat-area').classList.remove('hidden');
+            document.getElementById('status-bar').textContent = '正在连接服务...';
+
+            const userContextData = {
+                user_id: 'web_user',
+                user_name: '测试用户',
+                diseases: ['高血压'],
+                medications: ['降压药'],
+                age: 75,
+                gender: '男'
+            };
+
+            try {
+                await fetch(`${API_URL}/api/socratic/user-context`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userContextData)
+                });
+
+                const startData = {
+                    user_id: 'web_user',
+                    original_question: initialQuestion,
+                    mode: mode
+                };
+                
+                const response = await fetch(`${API_URL}/api/socratic/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(startData)
+                });
+                
+                const data = await response.json();
+                sessionId = data.session_id;
+                document.getElementById('status-bar').textContent = '问诊中...';
+                addMessage(data.first_question, 'ai');
+            } catch (error) {
+                console.error(error);
+                document.getElementById('status-bar').textContent = '连接失败，请检查后端服务';
+                addMessage('抱歉，暂时无法连接到服务，请稍后再试', 'ai');
+            }
+        }
+
+        function addMessage(text, isAI = 'ai') {
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isAI ? 'ai' : 'user'}`;
+            messageDiv.textContent = text;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendAnswer() {
+            const input = document.getElementById('user-input');
+            const answer = input.value.trim();
+            if (!answer) return;
+
+            addMessage(answer, 'user');
+            input.value = '';
+            document.getElementById('send-btn').disabled = true;
+            questionCount++;
+            updateProgress();
+
+            try {
+                const answerData = {
+                    session_id: sessionId,
+                    answer: answer,
+                    thinking_time: 2.5
+                };
+                const response = await fetch(`${API_URL}/api/socratic/answer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(answerData)
+                });
+                const data = await response.json();
+
+                if (data.is_completed) {
+                    document.getElementById('status-bar').textContent = '问诊完成';
+                    showResult(data);
+                } else if (data.next_question) {
+                    setTimeout(() => {
+                        addMessage(data.next_question, 'ai');
+                        document.getElementById('send-btn').disabled = false;
+                    }, 300);
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('send-btn').disabled = false;
+            }
+        }
+
+        function updateProgress() {
+            const progress = Math.min(questionCount * 20, 100);
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showResult(data) {
+            const riskCard = document.createElement('div');
+            riskCard.className = 'risk-card';
+            
+            let riskHTML = '<h3>⚠️ 健康评估结果</h3>';
+            
+            if (data.risk_flags && data.risk_flags.length > 0) {
+                const riskNames = {
+                    'fall_risk': '跌倒风险',
+                    'cognitive_risk': '认知下降',
+                    'medication_risk': '药物副作用',
+                    'emergency': '紧急情况'
+                };
+                
+                riskHTML += '<div class="risk-tags">';
+                data.risk_flags.forEach(risk => {
+                    riskHTML += `<span class="risk-tag">${riskNames[risk] || risk}</span>`;
+                });
+                riskHTML += '</div>';
+            }
+
+            if (data.summary) {
+                riskHTML += `<div class="summary"><strong>评估摘要：</strong>${data.summary}</div>`;
+            }
+
+            if (data.recommended_action) {
+                riskHTML += `<div class="recommendation"><strong>建议：</strong>${data.recommended_action}</div>`;
+            }
+
+            riskCard.innerHTML = riskHTML;
+            document.getElementById('chat-container').appendChild(riskCard);
+            document.getElementById('input-area').classList.add('hidden');
+        }
+
+        document.getElementById('user-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendAnswer();
+            }
+        });
+    </script>
+</body>
+</html>

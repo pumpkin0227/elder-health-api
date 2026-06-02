@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>虚拟共走伙伴 - 完整版</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 450px; margin: 0 auto; }
+        
+        .character-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 40px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .character-emoji {
+            font-size: 120px;
+            transition: all 0.1s ease;
+            display: inline-block;
+        }
+        
+        .character-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #333;
+        }
+        
+        .character-status {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .scene-area {
+            background: rgba(255,255,255,0.8);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .steps-card {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .steps-number {
+            font-size: 56px;
+            font-weight: bold;
+            color: #4CAF50;
+            text-align: center;
+        }
+        
+        .steps-label {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-secondary { background: #2196F3; color: white; }
+        .btn-warning { background: #FF9800; color: white; }
+        
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .character-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            opacity: 0.6;
+        }
+        
+        .character-card.unlocked { opacity: 1; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .character-card.selected { border: 3px solid #4CAF50; background: #f0fff0; }
+        .character-card-emoji { font-size: 48px; }
+        .character-card-name { font-size: 14px; font-weight: bold; margin: 5px 0; }
+        .character-card-status { font-size: 11px; color: #999; }
+        .unlock-progress { font-size: 10px; color: #FF9800; margin-top: 5px; }
+        
+        .speed-indicator {
+            background: rgba(0,0,0,0.7);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: white;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes fastBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .bounce-normal { animation: bounce 0.6s ease-in-out infinite; }
+        .bounce-fast { animation: bounce 0.3s ease-in-out infinite; }
+        
+        .shake { animation: shake 0.5s ease-in-out; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="character-area">
+            <div class="character-emoji" id="characterEmoji">🦆</div>
+            <div class="character-name" id="characterName">小黄鸭</div>
+            <div class="character-status" id="characterStatus">正在休息</div>
+        </div>
+        
+        <div class="scene-area">🏠 客厅场景</div>
+        
+        <div class="steps-card">
+            <div class="steps-number" id="todaySteps">0</div>
+            <div class="steps-label">今日步数</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSteps">0</div>
+                    <div class="stat-label">累计步数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="consecutiveDays">0</div>
+                    <div class="stat-label">连续达标</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentSpeed">0</div>
+                    <div class="stat-label">步速(步/秒)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-primary" id="simulateWalkBtn">🚶 模拟走路</button>
+            <button class="btn btn-secondary" id="addStepsBtn">➕ +100步</button>
+            <button class="btn btn-warning" id="stopWalkBtn">⏹️ 停止</button>
+        </div>
+        
+        <div class="characters-grid" id="charactersGrid"></div>
+    </div>
+    
+    <div class="speed-indicator" id="speedIndicator">⚡ 步速: 0.00 步/秒</div>
+    
+    <script>
+        // ==================== 数据存储 ====================
+        const STORAGE_KEY = 'virtual_companion_data';
+        
+        const CHARACTERS = {
+            duck: { id: 'duck', name: '小黄鸭', emoji: '🦆', unlockSteps: 0, specialEffect: null },
+            panda: { id: 'panda', name: '熊猫', emoji: '🐼', unlockSteps: 3000, specialEffect: '🎋 竹叶飘落' },
+            dog: { id: 'dog', name: '狗狗', emoji: '🐕', unlockSteps: 8000, specialEffect: '🔔 摇尾巴' },
+            virtualPartner: { id: 'virtualPartner', name: '虚拟老伴', emoji: '👵', unlockSteps: 20000, specialEffect: '💝 子女语音' }
+        };
+        
+        let appState = {
+            todaySteps: 0, totalSteps: 0, consecutiveDays: 0,
+            lastWalkDate: null, unlockedCharacters: ['duck'],
+            currentCharacter: 'duck', currentScene: 'living_room'
+        };
+        
+        let walkInterval = null, isWalking = false, lastStepTime = null, currentStepRate = 0;
+        
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                    checkDailyReset();
+                } catch(e) { console.error('加载失败', e); }
+            }
+            updateUI();
+            checkUnlocks();
+        }
+        
+        function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }
+        
+        function checkDailyReset() {
+            const today = new Date().toDateString();
+            const lastDate = appState.lastWalkDate;
+            if (lastDate !== today) {
+                const dailyGoal = 3000;
+                if (appState.todaySteps >= dailyGoal) appState.consecutiveDays++;
+                else appState.consecutiveDays = 0;
+                appState.todaySteps = 0;
+                appState.lastWalkDate = today;
+                saveData();
+            }
+        }
+        
+        function addSteps(steps) {
+            appState.todaySteps += steps;
+            appState.totalSteps += steps;
+            const now = Date.now();
+            if (lastStepTime) {
+                const timeDiff = (now - lastStepTime) / 1000;
+                if (timeDiff > 0 && timeDiff < 2) currentStepRate = Math.min(3, steps / timeDiff);
+            }
+            lastStepTime = now;
+            const dailyGoal = 3000;
+            if (appState.todaySteps >= dailyGoal && appState.todaySteps - steps < dailyGoal) {
+                showCelebration('🎉 恭喜完成今日目标！ 🎉');
+            }
+            checkUnlocks();
+            saveData();
+            updateUI();
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+        
+        function checkUnlocks() {
+            let newUnlocks = [];
+            for (const [id, char] of Object.entries(CHARACTERS)) {
+                if (!appState.unlockedCharacters.includes(id) && appState.totalSteps >= char.unlockSteps) {
+                    appState.unlockedCharacters.push(id);
+                    newUnlocks.push(char);
+                }
+            }
+            for (const char of newUnlocks) {
+                showCelebration(`🎊 恭喜解锁【${char.name}】！ ${char.specialEffect || ''} 🎊`);
+                if (char.specialEffect) showSpecialEffect(char.specialEffect);
+            }
+            if (newUnlocks.length > 0) { saveData(); updateUI(); }
+        }
+        
+        function selectCharacter(characterId) {
+            if (appState.unlockedCharacters.includes(characterId)) {
+                appState.currentCharacter = characterId;
+                saveData();
+                updateUI();
+                showCelebration(`✨ 已切换为 ${CHARACTERS[characterId].name} ✨`);
+            }
+        }
+        
+        function updateUI() {
+            document.getElementById('todaySteps').innerText = appState.todaySteps;
+            document.getElementById('totalSteps').innerText = appState.totalSteps;
+            document.getElementById('consecutiveDays').innerText = appState.consecutiveDays;
+            const progress = Math.min(100, (appState.todaySteps / 3000) * 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            const char = CHARACTERS[appState.currentCharacter];
+            document.getElementById('characterEmoji').innerHTML = char.emoji;
+            document.getElementById('characterName').innerText = char.name;
+            document.getElementById('currentSpeed').innerText = currentStepRate.toFixed(1);
+            document.getElementById('speedIndicator').innerHTML = `⚡ 步速: ${currentStepRate.toFixed(2)} 步/秒`;
+            updateCharacterAnimation();
+            
+            const grid = document.getElementById('charactersGrid');
+            grid.innerHTML = '';
+            for (const [id, char] of Object.entries(CHARACTERS)) {
+                const isUnlocked = appState.unlockedCharacters.includes(id);
+                const isSelected = appState.currentCharacter === id;
+                const progressPercent = Math.min(100, (appState.totalSteps / char.unlockSteps) * 100);
+                const card = document.createElement('div');
+                card.className = `character-card ${isUnlocked ? 'unlocked' : ''} ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => {
+                    if (isUnlocked) selectCharacter(id);
+                    else showCelebration(`🔒 还需 ${char.unlockSteps - appState.totalSteps} 步解锁 ${char.name}`);
+                };
+                card.innerHTML = `
+                    <div class="character-card-emoji">${char.emoji}</div>
+                    <div class="character-card-name">${char.name}</div>
+                    <div class="character-card-status">${isUnlocked ? '✅ 已解锁' : '🔒 未解锁'}</div>
+                    ${!isUnlocked ? `<div class="unlock-progress">📊 ${progressPercent.toFixed(0)}%</div>` : ''}
+                `;
+                grid.appendChild(card);
+            }
+        }
+        
+        function updateCharacterAnimation() {
+            const emojiDiv = document.getElementById('characterEmoji');
+            const statusDiv = document.getElementById('characterStatus');
+            emojiDiv.classList.remove('bounce-normal', 'bounce-fast', 'shake');
+            if (currentStepRate === 0) {
+                statusDiv.innerText = '😴 正在休息';
+                emojiDiv.style.animation = 'none';
+            } else if (currentStepRate < 0.5) {
+                statusDiv.innerText = '🤔 回头等待中...';
+                emojiDiv.classList.add('shake');
+            } else if (currentStepRate < 1.5) {
+                statusDiv.innerText = '🚶 陪伴散步中';
+                emojiDiv.classList.add('bounce-normal');
+            } else {
+                statusDiv.innerText = '💨 小跑跟上！';
+                emojiDiv.classList.add('bounce-fast');
+            }
+        }
+        
+        function startSimulateWalk() {
+            if (walkInterval) clearInterval(walkInterval);
+            isWalking = true;
+            lastStepTime = Date.now();
+            walkInterval = setInterval(() => {
+                if (isWalking) {
+                    let increment = 1;
+                    if (currentStepRate > 1.5) increment = 3;
+                    else if (currentStepRate > 0.8) increment = 2;
+                    addSteps(increment);
+                }
+            }, 500);
+            const speedInterval = setInterval(() => {
+                if (!isWalking) { clearInterval(speedInterval); return; }
+                const newRate = Math.min(2.5, Math.max(0, currentStepRate + (Math.random() - 0.5) * 0.3));
+                currentStepRate = newRate;
+                updateUI();
+            }, 1000);
+            showCelebration('🚶 开始散步！角色会跟随您的速度变化 🚶');
+        }
+        
+        function stopSimulateWalk() {
+            if (walkInterval) { clearInterval(walkInterval); walkInterval = null; }
+            isWalking = false;
+            currentStepRate = 0;
+            updateUI();
+            showCelebration('⏸️ 休息一下，角色已停下 ⏸️');
+        }
+        
+        function add100Steps() { addSteps(100); }
+        
+        function showCelebration(message) {
+            const toast = document.createElement('div');
+            toast.innerText = message;
+            toast.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.85); color: white; padding: 15px 25px;
+                border-radius: 50px; font-size: 16px; z-index: 1000;
+                white-space: nowrap; animation: fadeOut 2s forwards;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+        
+        function showSpecialEffect(effect) {
+            const effectDiv = document.createElement('div');
+            effectDiv.innerText = effect;
+            effectDiv.style.cssText = `
+                position: fixed; top: 30%; left: 50%; transform: translateX(-50%);
+                font-size: 24px; animation: floatUp 1.5s forwards;
+                pointer-events: none; z-index: 999;
+            `;
+            document.body.appendChild(effectDiv);
+            setTimeout(() => effectDiv.remove(), 1500);
+        }
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+            @keyframes floatUp { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-50px); } }
+        `;
+        document.head.appendChild(style);
+        
+        setInterval(() => { checkDailyReset(); updateUI(); }, 10000);
+        setInterval(() => {
+            if (!isWalking && currentStepRate > 0) {
+                currentStepRate = Math.max(0, currentStepRate - 0.1);
+                updateUI();
+            }
+        }, 1000);
+        
+        document.getElementById('simulateWalkBtn').onclick = startSimulateWalk;
+        document.getElementById('addStepsBtn').onclick = add100Steps;
+        document.getElementById('stopWalkBtn').onclick = stopSimulateWalk;
+        
+        loadData();
+        setInterval(() => { if (isWalking) updateCharacterAnimation(); }, 200);
+    </script>
+</body>
+</html>

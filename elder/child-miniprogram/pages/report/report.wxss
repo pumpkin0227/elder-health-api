@@ -1,0 +1,325 @@
+/* 健康概览网格布局 */
+.health-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.health-overview-item {
+  display: flex;
+  flex-direction: column;
+  padding: 24rpx;
+  background-color: #F9F9F9;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.health-overview-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4rpx;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--primary-color), var(--info-color));
+  border-radius: 12rpx 0 0 12rpx;
+}
+
+.health-overview-item:hover {
+  background-color: #F0F0F0;
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.health-overview-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8rpx;
+  letter-spacing: 0.5px;
+}
+
+/* 图表占位符样式 */
+.chart-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  background-color: #F9F9F9;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+}
+
+.chart-placeholder:hover {
+  background-color: #F0F0F0;
+  transform: scale(1.02);
+}
+
+.chart-title {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 16rpx;
+  letter-spacing: 0.5px;
+}
+
+.chart-subtitle {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+}
+
+/* 指标网格布局 */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  padding: 20rpx;
+  background-color: #F9F9F9;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4rpx;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--secondary-color), var(--success-color));
+  border-radius: 12rpx 0 0 12rpx;
+}
+
+.metric-item:hover {
+  background-color: #F0F0F0;
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.metric-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4rpx;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+/* 建议行动列表样式 */
+.suggestions-list {
+  margin-top: 12rpx;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16rpx;
+  padding-left: 8rpx;
+  position: relative;
+  transition: all 0.3s ease;
+  padding: 16rpx;
+  background-color: #F9F9F9;
+  border-radius: 8rpx;
+}
+
+.suggestion-item:last-child {
+  margin-bottom: 0;
+}
+
+.suggestion-item:hover {
+  background-color: #F0F0F0;
+  transform: translateX(8rpx);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.suggestion-icon {
+  font-size: 16px;
+  color: var(--primary-color);
+  margin-right: 12rpx;
+  margin-top: 2rpx;
+  font-weight: 600;
+}
+
+.suggestion-text {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  flex: 1;
+  letter-spacing: 0.5px;
+}
+
+/* 问诊记录卡片样式 */
+.consultation-card {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.consultation-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6rpx;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--primary-color), var(--info-color));
+}
+
+.consultation-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 1rpx 6rpx rgba(0, 0, 0, 0.12);
+}
+
+.consultation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.consultation-mode {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.consultation-mode.symptom {
+  background-color: #FEF3F3;
+  color: var(--danger-color);
+}
+
+.consultation-mode.screening {
+  background-color: #F0F9FF;
+  color: var(--info-color);
+}
+
+.consultation-time {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.consultation-question {
+  margin-bottom: 12rpx;
+  line-height: 1.5;
+}
+
+.consultation-question .label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.consultation-question text {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.risk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.risk-tag {
+  background-color: #FEF3F3;
+  color: var(--danger-color);
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.consultation-summary,
+.consultation-action {
+  margin-bottom: 12rpx;
+  line-height: 1.6;
+}
+
+.consultation-summary .label,
+.consultation-action .label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.consultation-summary text,
+.consultation-action text {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.consultation-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F0F0F0;
+}
+
+.consultation-status {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.consultation-status.pushed {
+  color: var(--success-color);
+  font-weight: 500;
+}
+
+.consultation-detail {
+  font-size: 14px;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80px;
+  margin-bottom: 24rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 8rpx;
+  font-weight: 500;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: var(--text-tertiary);
+}

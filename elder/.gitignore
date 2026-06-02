@@ -1,0 +1,55 @@
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 编译产物
+build/
+dist/
+*.pyc
+__pycache__/
+
+# 依赖目录
+node_modules/
+.pub/
+.dart_tool/
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 日志文件
+logs/
+*.log
+
+# 测试覆盖率
+coverage/
+
+# Flutter 相关
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pubignore
+
+# 微信小程序相关
+miniprogram_npm/
+
+# 后端相关
+venv/
+env/
+
+# 模型相关
+models/*/tflite/*.tflite
+models/*/training/data/
+
+# 敏感文件
+*.pem
+*.key
+*.crt

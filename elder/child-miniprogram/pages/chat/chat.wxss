@@ -1,0 +1,189 @@
+page {
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: #fff;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.08);
+}
+
+.back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-icon {
+  font-size: 36rpx;
+  color: #333;
+}
+
+.header-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.progress-info {
+  width: 80rpx;
+  text-align: right;
+}
+
+.progress-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.progress-bar {
+  height: 8rpx;
+  background: #e4e8ec;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  transition: width 0.3s ease;
+}
+
+.chat-container {
+  flex: 1;
+  padding: 20rpx;
+}
+
+.message-wrapper {
+  margin-bottom: 24rpx;
+}
+
+.message {
+  max-width: 85%;
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
+}
+
+.ai-message {
+  background: #f0f2f5;
+  margin-right: auto;
+  border-bottom-left-radius: 8rpx;
+}
+
+.user-message {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin-left: auto;
+  border-bottom-right-radius: 8rpx;
+}
+
+.message-text {
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.ai-message .message-text {
+  color: #333;
+}
+
+.user-message .message-text {
+  color: #fff;
+}
+
+.input-area {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 30rpx;
+  background: #fff;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.08);
+}
+
+.input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 24rpx;
+  background: #f5f7fa;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+}
+
+.send-btn {
+  width: 140rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  line-height: 80rpx;
+}
+
+.send-btn[disabled] {
+  background: #ccc;
+}
+
+.risk-card {
+  margin: 20rpx;
+  padding: 30rpx;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  border-radius: 24rpx;
+  color: #fff;
+}
+
+.risk-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.risk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.risk-tag {
+  padding: 12rpx 24rpx;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 24rpx;
+  font-size: 26rpx;
+}
+
+.result-item {
+  margin-bottom: 16rpx;
+}
+
+.result-label {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+.result-content {
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.result-action {
+  margin-top: 24rpx;
+  text-align: center;
+}
+
+.action-btn {
+  width: 100%;
+  height: 88rpx;
+  background: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}

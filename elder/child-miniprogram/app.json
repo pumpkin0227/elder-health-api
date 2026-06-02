@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/alert/alert",
+    "pages/report/report",
+    "pages/settings/settings",
+    "pages/chat/chat",
+    "pages/companion/companion",
+    "pages/socratic/socratic"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#007AFF",
+    "navigationBarTitleText": "守望者",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#666",
+    "selectedColor": "#4A90E2",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "🏠 监护中心"
+      },
+      {
+        "pagePath": "pages/alert/alert",
+        "text": "⚠️ 预警"
+      },
+      {
+        "pagePath": "pages/report/report",
+        "text": "📊 报告"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "⚙️ 设置"
+      }
+    ]
+  }
+}

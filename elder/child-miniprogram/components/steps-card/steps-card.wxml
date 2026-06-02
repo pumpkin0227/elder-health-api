@@ -1,0 +1,33 @@
+<!-- 步数卡片组件 -->
+<view class="steps-card">
+  <view class="card-header">
+    <view class="date">{{date}}</view>
+    <view class="elder-name">{{elderName}} 今日走路</view>
+  </view>
+
+  <view class="steps-display" bindtap="onStepsClick">
+    <view class="steps-number">{{todaySteps}}</view>
+    <view class="steps-unit">步</view>
+  </view>
+
+  <view class="progress-section">
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
+    </view>
+    <view class="progress-text">{{progress}}%</view>
+  </view>
+
+  <view class="goal-info">
+    <text class="goal-label">目标</text>
+    <text class="goal-value">{{dailyGoal}} 步</text>
+    <text class="achieved-badge" wx:if="{{achieved}}">✓ 已达标</text>
+  </view>
+
+  <view class="companion-info">
+    <view class="companion-avatar">{{characterEmoji}}</view>
+    <view class="companion-detail">
+      <view class="companion-name">{{characterName}}</view>
+      <view class="companion-scene">{{sceneName}}</view>
+    </view>
+  </view>
+</view>

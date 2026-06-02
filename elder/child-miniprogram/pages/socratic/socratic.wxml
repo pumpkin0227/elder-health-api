@@ -1,0 +1,79 @@
+<view class="container">
+  <!-- 欢迎卡片 -->
+  <view class="welcome-card">
+    <view class="welcome-title">👋 你好！</view>
+    <view class="welcome-desc">
+      我是智能健康助手，可以帮助咨询老人的健康问题。
+    </view>
+  </view>
+
+  <!-- 快速咨询入口 -->
+  <view class="quick-actions">
+    <view class="action-card" bindtap="startConsultation" data-type="symptom">
+      <view class="action-icon">🩺</view>
+      <view class="action-name">症状咨询</view>
+    </view>
+    <view class="action-card" bindtap="startConsultation" data-type="followup">
+      <view class="action-icon">📋</view>
+      <view class="action-name">健康随访</view>
+    </view>
+    <view class="action-card" bindtap="startConsultation" data-type="checkup">
+      <view class="action-icon">🏥</view>
+      <view class="action-name">常规体检</view>
+    </view>
+    <view class="action-card" bindtap="startConsultation" data-type="medicine">
+      <view class="action-icon">💊</view>
+      <view class="action-name">用药咨询</view>
+    </view>
+  </view>
+
+  <!-- 聊天区域 -->
+  <view class="chat-container">
+    <view class="chat-header">
+      <view class="doctor-avatar">👨‍⚕️</view>
+      <view class="doctor-info">
+        <view class="doctor-name">智能医生</view>
+        <view class="doctor-status">● 在线</view>
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="chat-messages" scroll-into-view="{{scrollInto}}">
+      <view wx:for="{{messages}}" wx:key="id" id="msg-{{index}}" class="message {{item.sender}}">
+        <view class="message-bubble">{{item.text}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 快捷问题 -->
+    <view class="quick-questions" wx:if="{{showQuickQuestions}}">
+      <view class="questions-title">常见问题</view>
+      <view class="question-tags">
+        <view wx:for="{{quickQuestions}}" wx:key="text" class="question-tag" bindtap="sendQuickQuestion" data-text="{{item.text}}">
+          {{item.tag}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 输入区域 -->
+  <view class="input-area">
+    <view class="input-box">
+      <button class="voice-btn" bindtap="toggleVoice">
+        🎤
+      </button>
+      <input type="text" class="text-input" placeholder="请输入您的问题..." value="{{inputText}}" bindinput="onInput" bindconfirm="sendMessage" />
+    </view>
+    <button class="send-btn" bindtap="sendMessage">➤</button>
+  </view>
+
+  <!-- 弹窗 -->
+  <view class="modal-overlay {{showModal ? 'show' : ''}}" bindtap="closeModal">
+    <view class="modal-content">
+      <view class="modal-icon">🩺</view>
+      <view class="modal-title">开始健康咨询</view>
+      <view class="modal-desc">
+        请选择咨询类型，或直接在下方聊天框输入问题。
+      </view>
+      <button class="modal-btn primary" bindtap="closeModal">好的</button>
+    </view>
+  </view>
+</view>

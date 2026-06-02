@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智慧养老助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(180deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px 25px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .user-greeting {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .date-display {
+            font-size: 14px;
+            opacity: 0.85;
+            text-align: right;
+        }
+
+        .welcome-card {
+            background: rgba(255,255,255,0.2);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .weather-icon {
+            font-size: 36px;
+        }
+
+        .main-menu {
+            padding: 20px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .menu-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .menu-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .menu-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .quick-status {
+            margin: 0 20px 25px;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-more {
+            font-size: 13px;
+            color: #667eea;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        .status-item {
+            padding: 15px 5px;
+        }
+
+        .status-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .status-item.green .status-value {
+            color: #4CAF50;
+        }
+
+        .status-item.orange .status-value {
+            color: #FF9800;
+        }
+
+        .news-section {
+            margin: 0 20px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .news-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .news-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .nav-item.active .nav-label {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .notification-badge {
+            background: #ff6b6b;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            position: absolute;
+            top: 5px;
+            right: 50%;
+            margin-right: -25px;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="user-info">
+            <div class="avatar">👴</div>
+            <div class="user-details">
+                <div class="user-name">王爷爷</div>
+                <div class="user-greeting">今天也要保持好心情哦！</div>
+            </div>
+            <div class="date-display" id="currentDate"></div>
+        </div>
+        <div class="welcome-card">
+            <div class="welcome-text">
+                🌤 今天天气晴<br>
+                适合出去散散步
+            </div>
+            <div class="weather-icon">☀️</div>
+        </div>
+    </div>
+
+    <div class="main-menu">
+        <div class="menu-section">
+            <div class="section-title">🌟 推荐功能</div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="openPage('socratic')">
+                    <div class="menu-icon">🩺</div>
+                    <div class="menu-name">健康问诊</div>
+                    <div class="menu-desc">智能咨询健康问题</div>
+                </div>
+                <div class="menu-card" onclick="openPage('companion')">
+                    <div class="menu-icon">🐾</div>
+                    <div class="menu-name">虚拟共走</div>
+                    <div class="menu-desc">和小伙伴一起运动</div>
+                </div>
+                <div class="menu-card" onclick="showComingSoon()">
+                    <div class="menu-icon">📊</div>
+                    <div class="menu-name">健康数据</div>
+                    <div class="menu-desc">查看健康记录</div>
+                </div>
+                <div class="menu-card" onclick="showComingSoon()">
+                    <div class="menu-icon">📞</div>
+                    <div class="menu-name">紧急联系</div>
+                    <div class="menu-desc">一键联系家人</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-status">
+        <div class="status-header">
+            <div class="status-title">📊 今日状态</div>
+            <div class="status-more">查看更多 ›</div>
+        </div>
+        <div class="status-grid">
+            <div class="status-item green">
+                <div class="status-value" id="stepCount">0</div>
+                <div class="status-label">今日步数</div>
+            </div>
+            <div class="status-item orange">
+                <div class="status-value">1</div>
+                <div class="status-label">喝水杯数</div>
+            </div>
+            <div class="status-item">
+                <div class="status-value">7.5</div>
+                <div class="status-label">睡眠小时</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="news-section">
+        <div class="section-title">📋 最新提醒</div>
+        <div class="news-card">
+            <div class="news-icon">💊</div>
+            <div class="news-content">
+                <div class="news-title">记得按时吃药哦</div>
+                <div class="news-time">今天 09:00</div>
+            </div>
+        </div>
+        <div class="news-card">
+            <div class="news-icon">👨‍👩‍👦</div>
+            <div class="news-content">
+                <div class="news-title">女儿发来视频通话请求</div>
+                <div class="news-time">昨天 18:30</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </div>
+        <div class="nav-item" onclick="openPage('companion')">
+            <div class="nav-icon">🐾</div>
+            <div class="nav-label">运动</div>
+        </div>
+        <div class="nav-item" onclick="openPage('socratic')">
+            <div class="nav-icon">💬</div>
+            <div class="nav-label">问诊</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </div>
+    </div>
+
+    <script>
+        function updateDate() {
+            const now = new Date();
+            const options = { month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        function loadSteps() {
+            const saved = localStorage.getItem('virtualCompanionState');
+            if (saved) {
+                const state = JSON.parse(saved);
+                document.getElementById('stepCount').textContent = state.todaySteps || 0;
+            }
+        }
+
+        function openPage(page) {
+            const pages = {
+                socratic: './socratic/index.html',
+                companion: './companion/index.html'
+            };
+            window.location.href = pages[page];
+        }
+
+        function showComingSoon() {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 16px;
+                font-size: 16px;
+                z-index: 1000;
+            `;
+            toast.textContent = '该功能正在开发中，敬请期待！';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        updateDate();
+        loadSteps();
+
+        setInterval(loadSteps, 3000);
+    </script>
+</body>
+</html>

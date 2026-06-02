@@ -1,0 +1,204 @@
+/* 信息项样式 */
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item:hover {
+  background-color: #F9F9F9;
+  padding-left: 12rpx;
+  border-radius: 8rpx;
+}
+
+.info-label {
+  font-size: 16px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 16px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+}
+
+/* 老人项样式 */
+.elder-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.elder-item:hover {
+  background-color: #F9F9F9;
+  padding-left: 12rpx;
+  border-radius: 8rpx;
+}
+
+.elder-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.elder-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+.elder-age {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+}
+
+.action-text {
+  font-size: 14px;
+  color: var(--primary-color);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.action-text:hover {
+  color: #357ABD;
+  transform: translateX(4rpx);
+}
+
+/* 添加老人项样式 */
+.add-elder-item {
+  padding: 24rpx 0;
+  text-align: center;
+  margin-top: 12rpx;
+  background-color: #F9F9F9;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.add-elder-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(to right, var(--primary-color), var(--info-color));
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.add-elder-item:hover {
+  background-color: #F0F0F0;
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.add-elder-text {
+  font-size: 16px;
+  color: var(--primary-color);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.add-elder-text:hover {
+  color: #357ABD;
+  transform: scale(1.05);
+}
+
+/* 操作项样式 */
+.action-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.action-item:last-child {
+  border-bottom: none;
+}
+
+.action-item:hover {
+  background-color: #F9F9F9;
+  padding-left: 12rpx;
+  border-radius: 8rpx;
+  transform: translateX(4rpx);
+}
+
+.action-label {
+  font-size: 16px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.action-arrow {
+  font-size: 16px;
+  color: var(--text-tertiary);
+  transition: all 0.3s ease;
+}
+
+.action-item:hover .action-arrow {
+  color: var(--primary-color);
+  transform: translateX(4rpx);
+}
+
+/* 退出登录项样式 */
+.logout-item {
+  padding: 24rpx 0;
+  text-align: center;
+  background-color: rgba(244, 67, 54, 0.05);
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.logout-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(to right, var(--danger-color), #FF5252);
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.logout-item:hover {
+  background-color: rgba(244, 67, 54, 0.1);
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.logout-text {
+  font-size: 16px;
+  color: var(--danger-color);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.logout-text:hover {
+  color: #D32F2F;
+  transform: scale(1.05);
+}

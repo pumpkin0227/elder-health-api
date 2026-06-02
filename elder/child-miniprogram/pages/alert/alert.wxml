@@ -1,0 +1,42 @@
+<view class="container">
+  <!-- 预警中心 -->
+  <view class="card">
+    <text class="title">预警中心</text>
+    <view wx:if="alerts.length > 0">
+      <view wx:for="{{alerts}}" wx:key="index" class="{{item.level === 'high' ? 'alert-card' : item.level === 'medium' ? 'warning-card' : 'normal-card'}}">
+        <view class="alert-card-header">
+          <view class="alert-card-title">
+            <text class="alert-type">{{item.type}}</text>
+            <text class="{{item.level === 'high' ? 'tag tag-red' : item.level === 'medium' ? 'tag tag-orange' : 'tag tag-green'}}">{{item.level === 'high' ? '高风险' : item.level === 'medium' ? '中风险' : '低风险'}}</text>
+          </view>
+          <text class="alert-time">{{item.time}}</text>
+        </view>
+        <text class="alert-message">{{item.message}}</text>
+        <view class="alert-card-footer">
+          <text class="alert-elder">{{item.elderName}}</text>
+          <text class="alert-detail">查看详情 →</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty">
+      <text>暂无预警信息</text>
+    </view>
+  </view>
+
+  <!-- 预警设置 -->
+  <view class="card">
+    <text class="title">预警设置</text>
+    <view class="setting-item">
+      <text class="setting-label">步态异常预警</text>
+      <switch checked="{{gaitAlert}}" bindchange="bindGaitAlertChange" />
+    </view>
+    <view class="setting-item">
+      <text class="setting-label">认知异常预警</text>
+      <switch checked="{{cognitionAlert}}" bindchange="bindCognitionAlertChange" />
+    </view>
+    <view class="setting-item">
+      <text class="setting-label">语音异常预警</text>
+      <switch checked="{{voiceAlert}}" bindchange="bindVoiceAlertChange" />
+    </view>
+  </view>
+</view>

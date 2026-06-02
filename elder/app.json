@@ -1,0 +1,38 @@
+{
+  "pages": [
+    "child-miniprogram/pages/index/index",
+    "child-miniprogram/pages/alert/alert",
+    "child-miniprogram/pages/report/report",
+    "child-miniprogram/pages/settings/settings"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#007AFF",
+    "navigationBarTitleText": "守望者",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#666",
+    "selectedColor": "#007AFF",
+    "backgroundColor": "#f8f8f8",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "child-miniprogram/pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "child-miniprogram/pages/alert/alert",
+        "text": "预警"
+      },
+      {
+        "pagePath": "child-miniprogram/pages/report/report",
+        "text": "报告"
+      },
+      {
+        "pagePath": "child-miniprogram/pages/settings/settings",
+        "text": "设置"
+      }
+    ]
+  }
+}

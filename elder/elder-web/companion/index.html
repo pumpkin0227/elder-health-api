@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>虚拟共走伙伴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 顶部信息栏 */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .date {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .step-display {
+            cursor: pointer;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .step-display:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .step-display:active {
+            transform: scale(0.98);
+        }
+
+        .step-count {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .step-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .goal-info {
+            margin-top: 10px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4aa 0%, #00ff88 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* 场景区域 */
+        .scene-container {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: background 0.5s ease;
+        }
+
+        .scene-living-room {
+            background: linear-gradient(180deg, #F5DEB3 0%, #DEB887 100%);
+        }
+
+        .scene-park {
+            background: linear-gradient(180deg, #87CEEB 0%, #90EE90 100%);
+        }
+
+        .scene-riverside {
+            background: linear-gradient(180deg, #87CEEB 0%, #4682B4 100%);
+        }
+
+        .scene-bamboo {
+            background: linear-gradient(180deg, #228B22 0%, #32CD32 100%);
+        }
+
+        .scene-decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: #8B7355;
+            border-top: 4px solid #654321;
+        }
+
+        /* 角色区域 */
+        .character-area {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .character {
+            font-size: 80px;
+            animation: bounce 0.6s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+
+        .character.walking {
+            animation: walk 0.3s ease-in-out infinite;
+        }
+
+        .character.waiting {
+            animation: wait 1s ease-in-out infinite;
+        }
+
+        .character.sitting {
+            animation: sit 2s ease-in-out infinite;
+        }
+
+        .character-name {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #333;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: white;
+            border-bottom: 0;
+        }
+
+        /* 解锁动画 */
+        .unlock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .unlock-overlay.show {
+            display: flex;
+        }
+
+        .unlock-content {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+
+        .unlock-emoji {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .unlock-title {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .unlock-message {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .unlock-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 角色选择栏 */
+        .character-selector {
+            background: white;
+            padding: 20px;
+            margin: 16px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .selector-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .character-list {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .character-item {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 10px;
+            border-radius: 12px;
+            flex: 1;
+        }
+
+        .character-item:hover {
+            transform: scale(1.05);
+            background: #f5f5f5;
+        }
+
+        .character-item.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .character-item.locked {
+            opacity: 0.5;
+        }
+
+        .character-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .character-item-name {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .character-unlock-hint {
+            font-size: 10px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .character-progress {
+            width: 60px;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin: 6px auto 0;
+            overflow: hidden;
+        }
+
+        .character-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        /* 场景选择栏 */
+        .scene-selector {
+            background: white;
+            padding: 20px;
+            margin: 0 16px 16px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .scene-list {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .scene-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            flex: 1;
+            transition: transform 0.2s;
+        }
+
+        .scene-item:hover {
+            transform: scale(1.05);
+        }
+
+        .scene-item.selected {
+            background: linear-gradient(135deg, rgba(0, 212, 170, 0.1) 0%, rgba(0, 255, 136, 0.1) 100%);
+        }
+
+        .scene-item.locked {
+            opacity: 0.4;
+        }
+
+        .scene-preview {
+            width: 60px;
+            height: 40px;
+            border-radius: 8px;
+            margin: 0 auto 6px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .scene-preview.living-room {
+            background: linear-gradient(135deg, #F5DEB3 0%, #DEB887 100%);
+        }
+
+        .scene-preview.park {
+            background: linear-gradient(135deg, #87CEEB 0%, #90EE90 100%);
+        }
+
+        .scene-preview.riverside {
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+        }
+
+        .scene-preview.bamboo {
+            background: linear-gradient(135deg, #228B22 0%, #32CD32 100%);
+        }
+
+        .scene-name {
+            font-size: 11px;
+            color: #333;
+        }
+
+        /* 底部按钮 */
+        .action-buttons {
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        /* 设置面板 */
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s ease;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .settings-panel.show {
+            right: 0;
+        }
+
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            z-index: 150;
+        }
+
+        .settings-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .settings-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .setting-item {
+            margin-bottom: 24px;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .setting-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .setting-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 6px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .save-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* 趋势图面板 */
+        .trend-panel {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            transition: bottom 0.3s ease;
+            z-index: 300;
+            padding: 20px;
+        }
+
+        .trend-panel.show {
+            bottom: 0;
+        }
+
+        .trend-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .trend-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .trend-chart {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 150px;
+            padding: 20px 0;
+        }
+
+        .trend-bar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .trend-bar {
+            width: 30px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.3s ease;
+            min-height: 10px;
+        }
+
+        .trend-bar.achieved {
+            background: linear-gradient(180deg, #00d4aa 0%, #00ff88 100%);
+        }
+
+        .trend-label {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .trend-value {
+            font-size: 10px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        /* 输入弹窗 */
+        .input-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            z-index: 400;
+            width: 300px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .input-modal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .input-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            z-index: 350;
+        }
+
+        .input-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .input-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .input-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .input-btn.cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .input-btn.confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 离线提示 */
+        .offline-banner {
+            background: #ff9800;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .offline-banner.show {
+            display: block;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 200;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 动画 */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes walk {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+
+        @keyframes wait {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        @keyframes sit {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti 3s ease-in-out forwards;
+            z-index: 600;
+        }
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 返回按钮 -->
+        <button class="back-button" onclick="goBack()">←</button>
+
+        <!-- 离线提示 -->
+        <div class="offline-banner" id="offlineBanner">
+            📡 网络已断开，数据将在联网后同步
+        </div>
+
+        <!-- 顶部信息栏 -->
+        <div class="header">
+            <div class="date" id="currentDate"></div>
+            <div class="step-display" id="stepDisplay" onclick="openInputModal()">
+                <div class="step-count" id="stepCount">0</div>
+                <div class="step-label">今日步数</div>
+                <div class="goal-info" id="goalInfo">目标 3000 步</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景区域 -->
+        <div class="scene-container">
+            <div class="scene-background" id="sceneBackground">
+                <div class="scene-decorations">
+                    <div class="ground"></div>
+                </div>
+            </div>
+            
+            <!-- 角色 -->
+            <div class="character-area">
+                <div class="speech-bubble" id="speechBubble">我在等你哦~</div>
+                <div class="character" id="character">🦆</div>
+                <div class="character-name" id="characterName">小黄鸭</div>
+            </div>
+        </div>
+
+        <!-- 角色选择 -->
+        <div class="character-selector">
+            <div class="selector-title">选择你的共走伙伴</div>
+            <div class="character-list" id="characterList"></div>
+        </div>
+
+        <!-- 场景选择 -->
+        <div class="scene-selector">
+            <div class="selector-title">选择场景</div>
+            <div class="scene-list" id="sceneList"></div>
+        </div>
+
+        <!-- 底部按钮 -->
+        <div class="action-buttons">
+            <button class="action-btn secondary" onclick="openTrendPanel()">📊 本周趋势</button>
+            <button class="action-btn primary" onclick="openSettings()">⚙️ 设置</button>
+        </div>
+    </div>
+
+    <!-- 解锁弹窗 -->
+    <div class="unlock-overlay" id="unlockOverlay">
+        <div class="unlock-content">
+            <div class="unlock-emoji" id="unlockEmoji">🐼</div>
+            <div class="unlock-title" id="unlockTitle">恭喜解锁！</div>
+            <div class="unlock-message" id="unlockMessage">你已解锁【熊猫】作为新的共走伙伴</div>
+            <button class="unlock-btn" onclick="closeUnlockOverlay()">太棒了！</button>
+        </div>
+    </div>
+
+    <!-- 设置面板 -->
+    <div class="settings-overlay" id="settingsOverlay" onclick="closeSettings()"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <div class="settings-title">设置</div>
+            <button class="close-btn" onclick="closeSettings()">×</button>
+        </div>
+        <div class="setting-item">
+            <div class="setting-label">每日步数目标</div>
+            <input type="number" class="setting-input" id="goalInput" placeholder="输入目标步数" min="1000" max="10000">
+            <div class="setting-hint">建议范围：1000-10000步</div>
+        </div>
+        <div class="setting-item">
+            <div class="setting-label">智能建议目标</div>
+            <div class="setting-hint" id="suggestedGoal">基于历史数据，建议目标：3000步</div>
+        </div>
+        <button class="save-btn" onclick="saveSettings()">保存设置</button>
+    </div>
+
+    <!-- 趋势图面板 -->
+    <div class="trend-overlay" id="trendOverlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:250;display:none;" onclick="closeTrendPanel()"></div>
+    <div class="trend-panel" id="trendPanel">
+        <div class="trend-header">
+            <div class="trend-title">本周步数趋势</div>
+            <button class="close-btn" onclick="closeTrendPanel()">×</button>
+        </div>
+        <div class="trend-chart" id="trendChart"></div>
+        <div style="text-align:center;font-size:12px;color:#999;margin-top:10px;">
+            绿色表示达标日（≥目标步数）
+        </div>
+    </div>
+
+    <!-- 步数输入弹窗 -->
+    <div class="input-modal-overlay" id="inputModalOverlay" onclick="closeInputModal()"></div>
+    <div class="input-modal" id="inputModal">
+        <div class="input-title">输入今日步数</div>
+        <input type="number" class="input-field" id="stepInput" placeholder="0" min="0" max="99999">
+        <div class="input-buttons">
+            <button class="input-btn cancel" onclick="closeInputModal()">取消</button>
+            <button class="input-btn confirm" onclick="confirmStepInput()">确认</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 配置
+        const CONFIG = {
+            characters: [
+                { id: 'duck', name: '小黄鸭', emoji: '🦆', unlockSteps: 0, effect: '无' },
+                { id: 'panda', name: '熊猫', emoji: '🐼', unlockSteps: 5000, effect: '竹叶飘落特效' },
+                { id: 'dog', name: '狗狗', emoji: '🐕', unlockSteps: 10000, effect: '摇尾巴动画' }
+            ],
+            scenes: [
+                { id: 'living-room', name: '客厅', unlockSteps: 0, class: 'living-room' },
+                { id: 'park', name: '公园', unlockSteps: 2000, class: 'park' },
+                { id: 'riverside', name: '河边', unlockSteps: 6000, class: 'riverside' },
+                { id: 'bamboo', name: '竹林', unlockSteps: 12000, class: 'bamboo' }
+            ],
+            apiBase: 'http://localhost:8000/api'
+        };
+
+        // 状态
+        let state = {
+            todaySteps: 0,
+            totalSteps: 0,
+            dailyGoal: 3000,
+            currentCharacter: 'duck',
+            currentScene: 'living-room',
+            unlockedCharacters: ['duck'],
+            unlockedScenes: ['living-room'],
+            weeklyData: [],
+            isOnline: navigator.onLine,
+            pendingSync: []
+        };
+
+        // 返回首页
+        function goBack() {
+            window.location.href = '../index.html';
+        }
+
+        // 初始化
+        function init() {
+            loadState();
+            updateDate();
+            renderCharacters();
+            renderScenes();
+            updateUI();
+            checkNetworkStatus();
+            loadWeeklyData();
+            
+            // 监听网络状态
+            window.addEventListener('online', handleOnline);
+            window.addEventListener('offline', handleOffline);
+        }
+
+        // 加载状态
+        function loadState() {
+            const saved = localStorage.getItem('virtualCompanionState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+                
+                // 检查日期是否为今天
+                const today = new Date().toISOString().split('T')[0];
+                if (state.lastDate !== today) {
+                    state.todaySteps = 0;
+                    state.lastDate = today;
+                }
+            }
+        }
+
+        // 保存状态
+        function saveState() {
+            state.lastDate = new Date().toISOString().split('T')[0];
+            localStorage.setItem('virtualCompanionState', JSON.stringify(state));
+        }
+
+        // 更新日期显示
+        function updateDate() {
+            const now = new Date();
+            const options = { month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // 渲染角色列表
+        function renderCharacters() {
+            const container = document.getElementById('characterList');
+            container.innerHTML = CONFIG.characters.map(char => {
+                const isUnlocked = state.unlockedCharacters.includes(char.id);
+                const isSelected = state.currentCharacter === char.id;
+                const progress = Math.min(100, (state.totalSteps / char.unlockSteps) * 100);
+                
+                return `
+                    <div class="character-item ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}" 
+                         onclick="selectCharacter('${char.id}')">
+                        <div class="character-icon">${char.emoji}</div>
+                        <div class="character-item-name">${char.name}</div>
+                        ${!isUnlocked ? `
+                            <div class="character-unlock-hint">还需${char.unlockSteps - state.totalSteps}步</div>
+                            <div class="character-progress">
+                                <div class="character-progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 渲染场景列表
+        function renderScenes() {
+            const container = document.getElementById('sceneList');
+            container.innerHTML = CONFIG.scenes.map(scene => {
+                const isUnlocked = state.unlockedScenes.includes(scene.id);
+                const isSelected = state.currentScene === scene.id;
+                
+                return `
+                    <div class="scene-item ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}"
+                         onclick="${isUnlocked ? `selectScene('${scene.id}')` : ''}">
+                        <div class="scene-preview ${scene.class}"></div>
+                        <div class="scene-name">${scene.name}</div>
+                        ${!isUnlocked ? `<div class="character-unlock-hint">需${scene.unlockSteps}步</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 选择角色
+        function selectCharacter(charId) {
+            if (!state.unlockedCharacters.includes(charId)) {
+                const char = CONFIG.characters.find(c => c.id === charId);
+                showToast(`还需 ${char.unlockSteps - state.totalSteps} 步解锁`);
+                return;
+            }
+            
+            state.currentCharacter = charId;
+            saveState();
+            updateUI();
+            renderCharacters();
+        }
+
+        // 选择场景
+        function selectScene(sceneId) {
+            state.currentScene = sceneId;
+            saveState();
+            updateUI();
+            renderScenes();
+        }
+
+        // 更新UI
+        function updateUI() {
+            document.getElementById('stepCount').textContent = state.todaySteps;
+            document.getElementById('goalInfo').textContent = `目标 ${state.dailyGoal} 步`;
+            
+            const progress = Math.min(100, (state.todaySteps / state.dailyGoal) * 100);
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            
+            const char = CONFIG.characters.find(c => c.id === state.currentCharacter);
+            document.getElementById('character').textContent = char.emoji;
+            document.getElementById('characterName').textContent = char.name;
+            
+            const scene = CONFIG.scenes.find(s => s.id === state.currentScene);
+            document.getElementById('sceneBackground').className = `scene-background scene-${scene.class}`;
+            
+            updateCharacterAnimation();
+            checkUnlocks();
+        }
+
+        // 更新角色动画
+        function updateCharacterAnimation() {
+            const character = document.getElementById('character');
+            const bubble = document.getElementById('speechBubble');
+            
+            character.className = 'character';
+            
+            if (state.todaySteps === 0) {
+                character.classList.add('waiting');
+                bubble.classList.add('show');
+            } else if (state.todaySteps > 0) {
+                character.classList.add('walking');
+                bubble.classList.remove('show');
+            }
+        }
+
+        // 检查解锁
+        function checkUnlocks() {
+            let newUnlock = false;
+            
+            CONFIG.characters.forEach(char => {
+                if (state.totalSteps >= char.unlockSteps && !state.unlockedCharacters.includes(char.id)) {
+                    state.unlockedCharacters.push(char.id);
+                    showUnlockDialog(char);
+                    newUnlock = true;
+                }
+            });
+            
+            CONFIG.scenes.forEach(scene => {
+                if (state.totalSteps >= scene.unlockSteps && !state.unlockedScenes.includes(scene.id)) {
+                    state.unlockedScenes.push(scene.id);
+                    showToast(`🎉 解锁新场景：【${scene.name}】`);
+                }
+            });
+            
+            if (newUnlock) {
+                saveState();
+                renderCharacters();
+                renderScenes();
+            }
+        }
+
+        // 显示解锁对话框
+        function showUnlockDialog(char) {
+            document.getElementById('unlockEmoji').textContent = char.emoji;
+            document.getElementById('unlockTitle').textContent = '恭喜解锁！';
+            document.getElementById('unlockMessage').textContent = `你已解锁【${char.name}】作为新的共走伙伴${char.effect ? '，' + char.effect : ''}`;
+            document.getElementById('unlockOverlay').classList.add('show');
+            createConfetti();
+        }
+
+        // 关闭解锁弹窗
+        function closeUnlockOverlay() {
+            document.getElementById('unlockOverlay').classList.remove('show');
+        }
+
+        // 创建彩屑动画
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#667eea', '#00d4aa'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // 打开步数输入弹窗
+        function openInputModal() {
+            document.getElementById('stepInput').value = state.todaySteps > 0 ? state.todaySteps : '';
+            document.getElementById('inputModal').classList.add('show');
+            document.getElementById('inputModalOverlay').classList.add('show');
+            document.getElementById('stepInput').focus();
+        }
+
+        // 关闭步数输入弹窗
+        function closeInputModal() {
+            document.getElementById('inputModal').classList.remove('show');
+            document.getElementById('inputModalOverlay').classList.remove('show');
+        }
+
+        // 确认步数输入
+        function confirmStepInput() {
+            const input = document.getElementById('stepInput');
+            const value = parseInt(input.value) || 0;
+            
+            if (value < 0) {
+                showToast('步数不能为负数');
+                return;
+            }
+            
+            if (value > 99999) {
+                showToast('步数不能超过99999');
+                return;
+            }
+            
+            const diff = value - state.todaySteps;
+            state.todaySteps = value;
+            
+            if (diff > 0) {
+                state.totalSteps += diff;
+            }
+            
+            saveState();
+            updateUI();
+            closeInputModal();
+            
+            if (diff > 0) {
+                showToast(`+${diff} 步，继续加油！`);
+            }
+        }
+
+        // 打开设置面板
+        function openSettings() {
+            document.getElementById('goalInput').value = state.dailyGoal;
+            document.getElementById('suggestedGoal').textContent = `基于历史数据，建议目标：${calculateSuggestedGoal()}步`;
+            document.getElementById('settingsPanel').classList.add('show');
+            document.getElementById('settingsOverlay').classList.add('show');
+        }
+
+        // 关闭设置面板
+        function closeSettings() {
+            document.getElementById('settingsPanel').classList.remove('show');
+            document.getElementById('settingsOverlay').classList.remove('show');
+        }
+
+        // 保存设置
+        function saveSettings() {
+            const goal = parseInt(document.getElementById('goalInput').value);
+            
+            if (goal < 1000 || goal > 10000) {
+                showToast('目标步数需在1000-10000之间');
+                return;
+            }
+            
+            state.dailyGoal = goal;
+            saveState();
+            updateUI();
+            closeSettings();
+            showToast('设置已保存');
+        }
+
+        // 计算建议目标
+        function calculateSuggestedGoal() {
+            if (state.weeklyData.length === 0) return 3000;
+            
+            const avg = state.weeklyData.reduce((a, b) => a + b, 0) / state.weeklyData.length;
+            return Math.round(avg / 100) * 100;
+        }
+
+        // 打开趋势面板
+        function openTrendPanel() {
+            renderTrendChart();
+            document.getElementById('trendPanel').classList.add('show');
+            document.getElementById('trendOverlay').style.display = 'block';
+        }
+
+        // 关闭趋势面板
+        function closeTrendPanel() {
+            document.getElementById('trendPanel').classList.remove('show');
+            document.getElementById('trendOverlay').style.display = 'none';
+        }
+
+        // 渲染趋势图
+        function renderTrendChart() {
+            const container = document.getElementById('trendChart');
+            const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            
+            const data = [];
+            for (let i = 0; i < 7; i++) {
+                if (state.weeklyData[i] !== undefined) {
+                    data.push(state.weeklyData[i]);
+                } else if (i === 6 && state.todaySteps > 0) {
+                    data.push(state.todaySteps);
+                } else {
+                    data.push(Math.floor(Math.random() * state.dailyGoal * 1.2));
+                }
+            }
+            
+            const maxVal = Math.max(...data, state.dailyGoal);
+            
+            container.innerHTML = data.map((val, idx) => {
+                const height = Math.max(10, (val / maxVal) * 120);
+                const achieved = val >= state.dailyGoal;
+                return `
+                    <div class="trend-bar-container">
+                        <div class="trend-value">${val}</div>
+                        <div class="trend-bar ${achieved ? 'achieved' : ''}" style="height: ${height}px"></div>
+                        <div class="trend-label">${days[idx]}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 检查网络状态
+        function checkNetworkStatus() {
+            state.isOnline = navigator.onLine;
+            document.getElementById('offlineBanner').classList.toggle('show', !state.isOnline);
+        }
+
+        // 网络恢复
+        function handleOnline() {
+            state.isOnline = true;
+            document.getElementById('offlineBanner').classList.remove('show');
+            showToast('🌐 网络已恢复');
+        }
+
+        // 网络断开
+        function handleOffline() {
+            state.isOnline = false;
+            document.getElementById('offlineBanner').classList.add('show');
+            showToast('📴 网络已断开');
+        }
+
+        // 加载周数据
+        function loadWeeklyData() {
+            const saved = localStorage.getItem('weeklySteps');
+            if (saved) {
+                state.weeklyData = JSON.parse(saved);
+            }
+        }
+
+        // 显示Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+/* 预警卡片样式 */
+.alert-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.alert-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.alert-type {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+.alert-time {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+}
+
+.alert-message {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 16rpx;
+  letter-spacing: 0.5px;
+}
+
+.alert-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+
+.alert-elder {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.alert-detail {
+  font-size: 14px;
+  color: var(--primary-color);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.alert-detail:hover {
+  color: #357ABD;
+  transform: translateX(4rpx);
+}
+
+/* 设置项样式 */
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-item:hover {
+  background-color: #F9F9F9;
+  padding-left: 12rpx;
+  border-radius: 8rpx;
+}
+
+.setting-label {
+  font-size: 16px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+/* 预警卡片样式增强 */
+.alert-card,
+.warning-card,
+.normal-card {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.alert-card:hover,
+.warning-card:hover,
+.normal-card:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 为不同风险等级的卡片添加不同的左侧边框 */
+.alert-card {
+  border-left: 4rpx solid var(--danger-color);
+}
+
+.warning-card {
+  border-left: 4rpx solid var(--warning-color);
+}
+
+.normal-card {
+  border-left: 4rpx solid var(--success-color);
+}

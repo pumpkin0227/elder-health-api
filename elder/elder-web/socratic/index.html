@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>健康问诊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .welcome-card {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .welcome-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 25px 15px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-card:active {
+            transform: scale(0.98);
+        }
+
+        .action-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .action-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .chat-container {
+            margin: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+        }
+
+        .doctor-avatar {
+            font-size: 32px;
+            margin-right: 12px;
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .doctor-status {
+            font-size: 12px;
+            color: #4CAF50;
+        }
+
+        .chat-messages {
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        .message.assistant {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message.assistant .message-bubble {
+            background: #f0f2f5;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .quick-questions {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .questions-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .question-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-tag {
+            background: white;
+            border: 1px solid #e8e8e8;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .question-tag:active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e8e8e8;
+            display: flex;
+            gap: 10px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .input-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #f5f7fa;
+            border-radius: 24px;
+            padding: 0 15px;
+        }
+
+        .voice-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .text-input {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 12px 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .history-section {
+            margin: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-date {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .history-title {
+            font-size: 14px;
+            color: #333;
+            margin-top: 4px;
+        }
+
+        .history-arrow {
+            color: #ccc;
+            font-size: 18px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 85%;
+            max-width: 350px;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <div class="header-title">健康问诊</div>
+    </div>
+
+    <div class="welcome-card">
+        <div class="welcome-title">👋 您好！</div>
+        <div class="welcome-desc">
+            我是您的健康助手，可以帮您进行症状咨询、健康评估和医疗建议。请告诉我您哪里不舒服？
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <div class="action-card" onclick="startConsultation('symptom')">
+            <div class="action-icon">🩺</div>
+            <div class="action-name">症状咨询</div>
+        </div>
+        <div class="action-card" onclick="startConsultation('followup')">
+            <div class="action-icon">📋</div>
+            <div class="action-name">健康随访</div>
+        </div>
+        <div class="action-card" onclick="startConsultation('checkup')">
+            <div class="action-icon">🏥</div>
+            <div class="action-name">常规体检</div>
+        </div>
+        <div class="action-card" onclick="startConsultation('medicine')">
+            <div class="action-icon">💊</div>
+            <div class="action-name">用药咨询</div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="doctor-avatar">👨‍⚕️</div>
+            <div class="doctor-info">
+                <div class="doctor-name">智能医生</div>
+                <div class="doctor-status">● 在线</div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+                <div class="message-bubble">
+                    您好！我是智能医生。请问您有什么不舒服的地方吗？
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-questions">
+            <div class="questions-title">常见问题（点击发送）</div>
+            <div class="question-tags">
+                <div class="question-tag" onclick="sendQuestion('今天有点头晕')">头晕</div>
+                <div class="question-tag" onclick="sendQuestion('最近睡眠不好')">失眠</div>
+                <div class="question-tag" onclick="sendQuestion('肩膀有点酸痛')">肩颈痛</div>
+                <div class="question-tag" onclick="sendQuestion('胃口不太好')">胃口差</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="section-title">📅 问诊记录</div>
+        <div class="history-item">
+            <div class="history-info">
+                <div class="history-date">2026年5月28日</div>
+                <div class="history-title">感冒症状咨询</div>
+            </div>
+            <div class="history-arrow">›</div>
+        </div>
+        <div class="history-item">
+            <div class="history-info">
+                <div class="history-date">2026年5月20日</div>
+                <div class="history-title">睡眠问题咨询</div>
+            </div>
+            <div class="history-arrow">›</div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-box">
+            <button class="voice-btn" onclick="toggleVoiceInput()">🎤</button>
+            <input type="text" class="text-input" id="messageInput" placeholder="请输入您的症状..." onkeypress="handleKeyPress(event)">
+        </div>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+    <div class="modal-overlay" id="startModal">
+        <div class="modal-content">
+            <div class="modal-icon">🩺</div>
+            <div class="modal-title">开始问诊</div>
+            <div class="modal-desc">
+                请详细描述您的症状，这将帮助我更好地为您分析。
+            </div>
+            <button class="modal-btn primary" onclick="closeModal()">好的，我知道了</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        function goBack() {
+            window.location.href = '../index.html';
+        }
+
+        function startConsultation(type) {
+            document.getElementById('startModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('startModal').classList.remove('show');
+        }
+
+        function sendQuestion(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                addMessage('好的，我了解了。请问这种情况持续多久了？', 'assistant');
+            }, 1000);
+        }
+
+        function addMessage(text, sender) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `
+                <div class="message-bubble">${text}</div>
+            `;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        let isRecording = false;
+        function toggleVoiceInput() {
+            isRecording = !isRecording;
+            if (isRecording) {
+                showToast('🎤 正在录音，请说话...');
+                setTimeout(() => {
+                    isRecording = false;
+                    showToast('✅ 语音识别完成');
+                    document.getElementById('messageInput').value = '我有点头晕';
+                }, 2000);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 10px 20px;
+                border-radius: 20px;
+                font-size: 14px;
+                z-index: 1000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 2000);
+        }
+    </script>
+</body>
+</html>

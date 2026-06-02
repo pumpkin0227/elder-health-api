@@ -1,0 +1,62 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="header-title">{{viewOnly ? '问诊记录' : '问诊中'}}</text>
+    <view wx:if="!viewOnly" class="progress-info">
+      <text class="progress-text">{{progress}}/5</text>
+    </view>
+  </view>
+
+  <!-- 进度条（仅在非查看模式显示） -->
+  <view wx:if="!viewOnly" class="progress-bar">
+    <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view 
+    class="chat-container" 
+    scroll-y 
+    scroll-into-view="scroll-bottom"
+    scroll-with-animation>
+    <view wx:for="{{messages}}" wx:key="index" class="message-wrapper">
+      <view class="message {{item.isAI ? 'ai-message' : 'user-message'}}">
+        <text class="message-text">{{item.text}}</text>
+      </view>
+    </view>
+    <view id="scroll-bottom"></view>
+  </scroll-view>
+
+  <!-- 风险结果卡片 -->
+  <view wx:if="hasResult" class="risk-card">
+    <text class="risk-title">⚠️ 健康评估结果</text>
+    <view wx:if="riskFlags.length > 0" class="risk-tags">
+      <text wx:for="{{riskFlags}}" wx:key="index" class="risk-tag">{{item}}</text>
+    </view>
+    <view wx:if="summary" class="result-item">
+      <text class="result-label">评估摘要：</text>
+      <text class="result-content">{{summary}}</text>
+    </view>
+    <view wx:if="recommendation" class="result-item">
+      <text class="result-label">建议：</text>
+      <text class="result-content">{{recommendation}}</text>
+    </view>
+    <view class="result-action">
+      <button class="action-btn" bindtap="goBack">返回</button>
+    </view>
+  </view>
+
+  <!-- 输入区域（仅在非查看模式和未完成时显示） -->
+  <view wx:if="!viewOnly && !hasResult" class="input-area">
+    <input 
+      class="input" 
+      placeholder="请输入您的回答..." 
+      value="{{inputValue}}"
+      bindinput="onInput"
+      bindconfirm="sendAnswer"
+    />
+    <button class="send-btn" bindtap="sendAnswer" disabled="{{!inputValue.trim()}}">发送</button>
+  </view>
+</view>

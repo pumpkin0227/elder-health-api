@@ -1,0 +1,35 @@
+<!-- 解锁通知列表组件 -->
+<view class="unlock-list">
+  <view class="list-header">
+    <view class="title">解锁成就</view>
+    <view class="badge" wx:if="{{unreadCount > 0}}">{{unreadCount}}</view>
+  </view>
+
+  <view class="notification-list">
+    <view 
+      class="notification-item {{item.read ? 'read' : 'unread'}}"
+      wx:for="{{notifications}}"
+      wx:key="id"
+      bindtap="onNotificationClick"
+      data-id="{{item.id}}"
+    >
+      <view class="notification-icon">
+        <text wx:if="{{item.notification_type === 'character'}}">🎉</text>
+        <text wx:elif="{{item.notification_type === 'scene'}}">🌟</text>
+        <text wx:else>🏆</text>
+      </view>
+
+      <view class="notification-content">
+        <view class="notification-title">{{item.message}}</view>
+        <view class="notification-time">{{item.created_at}}</view>
+      </view>
+
+      <view class="unread-dot" wx:if="{{!item.read}}"></view>
+    </view>
+
+    <view class="empty-state" wx:if="{{notifications.length === 0}}">
+      <text class="empty-icon">🎊</text>
+      <text class="empty-text">暂时没有新的解锁成就</text>
+    </view>
+  </view>
+</view>
