@@ -40,6 +40,11 @@ app.include_router(companion_router, prefix="/api/companion", tags=["虚拟共�
 app.include_router(companion_child_router, prefix="/api/child/companion", tags=["子女端-虚拟共走伙伴"])
 app.include_router(werun_router, prefix="/api/werun", tags=["微信运动"])
 
+# 健康检查端点
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "version": "1.3"}
+
 # WebSocket 端点 - 用户端
 @app.websocket("/ws/user/{user_id}")
 async def websocket_user_endpoint(websocket, user_id: str):

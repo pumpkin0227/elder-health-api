@@ -3,4 +3,5 @@ uvicorn
 python-dotenv
 requests
 pycryptodome
-sqlite3
+httpx
+apscheduler
