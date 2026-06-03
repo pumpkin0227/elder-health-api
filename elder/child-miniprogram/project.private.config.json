@@ -1,6 +1,6 @@
 {
   "libVersion": "3.16.0",
-  "projectname": "mini",
+  "projectname": "child-miniprogram",
   "setting": {
     "urlCheck": false,
     "coverView": true,

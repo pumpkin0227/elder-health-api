@@ -1,70 +1,103 @@
 <view class="container">
-  <!-- 个人信息 -->
-  <view class="card">
-    <text class="title">个人信息</text>
-    <view class="info-item">
-      <text class="info-label">姓名</text>
-      <text class="info-value">{{userInfo.name}}</text>
-    </view>
-    <view class="info-item">
-      <text class="info-label">手机号</text>
-      <text class="info-value">{{userInfo.phone}}</text>
-    </view>
-  </view>
-
-  <!-- 老人管理 -->
-  <view class="card">
-    <text class="title">老人管理</text>
-    <view wx:for="{{elders}}" wx:key="index" class="elder-item">
-      <view class="elder-info">
-        <text class="elder-name">{{item.name}}</text>
-        <text class="elder-age">{{item.age}}岁</text>
+  <view class="header-section">
+    <view class="header-content">
+      <view class="header-left">
+        <text class="header-title">⚙️ 设置</text>
+        <text class="header-subtitle">管理您的账户与偏好</text>
       </view>
-      <text class="action-text">编辑</text>
-    </view>
-    <view class="add-elder-item">
-      <text class="add-elder-text">+ 添加老人</text>
     </view>
   </view>
 
-  <!-- 通知设置 -->
-  <view class="card">
-    <text class="title">通知设置</text>
-    <view class="setting-item">
-      <text class="setting-label">接收预警通知</text>
-      <switch checked="{{notificationSettings.alert}}" bindchange="bindAlertNotificationChange" />
+  <view class="main-content">
+    <view class="card">
+      <text class="card-title">👤 个人信息</text>
+      <view class="info-list">
+        <view class="info-item">
+          <text class="info-label">姓名</text>
+          <text class="info-value">{{userInfo.name || '用户'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">手机号</text>
+          <text class="info-value">{{userInfo.phone || '未绑定'}}</text>
+        </view>
+      </view>
     </view>
-    <view class="setting-item">
-      <text class="setting-label">接收周报通知</text>
-      <switch checked="{{notificationSettings.weekly}}" bindchange="bindWeeklyNotificationChange" />
-    </view>
-    <view class="setting-item">
-      <text class="setting-label">接收月报通知</text>
-      <switch checked="{{notificationSettings.monthly}}" bindchange="bindMonthlyNotificationChange" />
-    </view>
-  </view>
 
-  <!-- 关于 -->
-  <view class="card">
-    <text class="title">关于</text>
-    <view class="info-item">
-      <text class="info-label">版本号</text>
-      <text class="info-value">1.0.0</text>
+    <view class="card">
+      <text class="card-title">👨‍👩‍👧 老人管理</text>
+      <view wx:for="{{elders}}" wx:key="index" class="elder-item" bindtap="onEditElder" data-index="{{index}}">
+        <view class="elder-avatar">👨</view>
+        <view class="elder-info">
+          <view class="elder-name-row">
+            <text class="elder-name">{{item.name}}</text>
+            <view wx:if="{{item.isDefault}}" class="default-badge">默认</view>
+          </view>
+          <text class="elder-age">{{item.age}}岁</text>
+        </view>
+        <view class="elder-actions">
+          <text class="elder-action" bindtap="onSetDefault" data-index="{{index}}" catchtap="true">设为默认</text>
+          <text class="elder-action-primary">编辑</text>
+        </view>
+      </view>
+      <view class="add-elder-item" bindtap="onAddElder">
+        <view class="add-elder-icon">+</view>
+        <text class="add-elder-text">添加老人</text>
+      </view>
     </view>
-    <view class="action-item">
-      <text class="action-label">服务协议</text>
-      <text class="action-arrow">→</text>
-    </view>
-    <view class="action-item">
-      <text class="action-label">隐私政策</text>
-      <text class="action-arrow">→</text>
-    </view>
-  </view>
 
-  <!-- 退出登录 -->
-  <view class="card">
-    <view class="logout-item" bindtap="logout">
-      <text class="logout-text">退出登录</text>
+    <view class="card">
+      <text class="card-title">🔔 通知设置</text>
+      <view class="setting-list">
+        <view class="setting-item">
+          <view class="setting-icon">📢</view>
+          <view class="setting-info">
+            <text class="setting-label">接收预警通知</text>
+            <text class="setting-desc">当检测到异常时发送通知</text>
+          </view>
+          <switch checked="{{notificationSettings.alert}}" bindchange="bindAlertNotificationChange" color="#0A2540" />
+        </view>
+        <view class="setting-item">
+          <view class="setting-icon">📅</view>
+          <view class="setting-info">
+            <text class="setting-label">接收周报通知</text>
+            <text class="setting-desc">每周发送健康周报</text>
+          </view>
+          <switch checked="{{notificationSettings.weekly}}" bindchange="bindWeeklyNotificationChange" color="#0A2540" />
+        </view>
+        <view class="setting-item">
+          <view class="setting-icon">📊</view>
+          <view class="setting-info">
+            <text class="setting-label">接收月报通知</text>
+            <text class="setting-desc">每月发送健康月报</text>
+          </view>
+          <switch checked="{{notificationSettings.monthly}}" bindchange="bindMonthlyNotificationChange" color="#0A2540" />
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="card-title">ℹ️ 关于</text>
+      <view class="about-list">
+        <view class="about-item">
+          <text class="about-label">版本号</text>
+          <text class="about-value">1.0.0</text>
+        </view>
+        <view class="about-item about-action" bindtap="onFeedback">
+          <text class="about-label">💬 一键反馈</text>
+          <text class="about-arrow">›</text>
+        </view>
+        <view class="about-item about-action" bindtap="onPrivacyPolicy">
+          <text class="about-label">📄 隐私政策</text>
+          <text class="about-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="logout-item" bindtap="logout">
+        <text class="logout-icon">🚪</text>
+        <text class="logout-text">退出登录</text>
+      </view>
     </view>
   </view>
 </view>

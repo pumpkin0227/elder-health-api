@@ -1,88 +1,144 @@
 <view class="container">
-  <!-- 顶部功能图标 -->
-  <view class="top-actions">
-    <view class="action-item" bindtap="navigateToReport">
-      <view class="action-icon report-icon">
-        <text class="icon">📊</text>
-      </view>
-      <text class="action-text">查看报告</text>
-    </view>
-    <view class="action-item" bindtap="navigateToAlert">
-      <view class="action-icon alert-icon">
-        <text class="icon">⚠️</text>
-      </view>
-      <text class="action-text">预警中心</text>
-    </view>
-    <view class="action-item" bindtap="navigateToSettings">
-      <view class="action-icon settings-icon">
-        <text class="icon">⚙️</text>
-      </view>
-      <text class="action-text">设置</text>
-    </view>
-  </view>
-
-  <!-- 新增功能入口 -->
-  <view class="card">
-    <text class="title">功能入口</text>
-    <view class="feature-grid">
-      <view class="feature-item" bindtap="navigateToCompanion">
-        <view class="feature-icon">🐾</view>
-        <text class="feature-text">虚拟共走伙伴</text>
-      </view>
-      <view class="feature-item" bindtap="navigateToSocratic">
-        <view class="feature-icon">🩺</view>
-        <text class="feature-text">健康问诊</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 老人选择器 -->
-  <view class="card">
-    <view class="list-item">
-      <text class="text">当前老人</text>
-      <picker bindchange="bindElderChange" value="{{currentElderIndex}}" range="{{elders}}">
-        <view class="picker">
-          <text class="text" style="font-weight: 500;">{{currentElder.name}}</text>
-          <text class="text" style="margin-left: 10rpx; color: var(--text-tertiary);">{{currentElder.age}}岁</text>
-          <text style="color: var(--text-tertiary); margin-left: 8rpx;">▼</text>
+  <view class="header-section">
+    <view class="guardian-header">
+      <view class="guardian-avatar">👨</view>
+      <view class="guardian-info">
+        <text class="guardian-title">当前守护</text>
+        <view class="elder-select-wrap">
+          <text class="elder-select-name">{{currentElder.name || '请选择'}}</text>
+          <text class="elder-select-age">{{currentElder.age || 0}}岁</text>
+          <picker bindchange="bindElderChange" value="{{currentElderIndex}}" range="{{elders}}">
+            <view class="elder-select-arrow">▼</view>
+          </picker>
         </view>
-      </picker>
-    </view>
-  </view>
-
-  <!-- 健康状态概览 -->
-  <view class="card">
-    <text class="title">健康状态</text>
-    <view class="health-status-grid">
-      <view class="health-status-item">
-        <text class="health-status-label">步态</text>
-        <text class="{{gaitStatus === '正常' ? 'tag tag-green' : gaitStatus === '警告' ? 'tag tag-orange' : 'tag tag-red'}}">{{gaitStatus}}</text>
-      </view>
-      <view class="health-status-item">
-        <text class="health-status-label">认知</text>
-        <text class="{{cognitionStatus === '正常' ? 'tag tag-green' : cognitionStatus === '警告' ? 'tag tag-orange' : 'tag tag-red'}}">{{cognitionStatus}}</text>
-      </view>
-      <view class="health-status-item">
-        <text class="health-status-label">语音</text>
-        <text class="{{voiceStatus === '正常' ? 'tag tag-green' : voiceStatus === '警告' ? 'tag tag-orange' : 'tag tag-red'}}">{{voiceStatus}}</text>
       </view>
     </view>
   </view>
 
-  <!-- 最近预警 -->
-  <view class="card">
-    <text class="title">最近预警</text>
-    <view wx:if="alerts.length > 0">
-      <view wx:for="{{alerts}}" wx:key="index" class="alert-card">
-        <view class="alert-header">
-          <text class="alert-type">{{item.type}}</text>
-          <text class="alert-time">{{item.time}}</text>
+  <view class="main-content">
+    <view wx:if="{{hasFallAlert}}" class="fall-alert-card">
+      <view class="fall-alert-header">
+        <text class="fall-alert-icon">⚠️</text>
+        <text class="fall-alert-title">跌倒紧急预警</text>
+      </view>
+      <text class="fall-alert-time">{{fallAlert.time}} · {{currentElder.name}}</text>
+      <view class="fall-alert-actions">
+        <view class="fall-alert-btn" bindtap="onFallAlertCall">📞 立即联系</view>
+        <view class="fall-alert-btn" bindtap="onFallAlertLocation">📍 查看位置</view>
+      </view>
+    </view>
+
+    <view class="health-cards">
+      <view class="health-card" bindtap="onHealthDetail" data-type="gait">
+        <text class="health-card-label">步态健康</text>
+        <view class="health-card-score-row">
+          <text class="health-card-score">{{gaitScore}}</text>
+          <text class="health-card-unit">分</text>
         </view>
-        <text class="alert-message">{{item.message}}</text>
+        <view class="health-card-bar">
+          <view class="health-card-bar-fill {{getProgressClass(gaitStatus)}}" style="width: {{gaitScore}}%"></view>
+        </view>
+        <view class="health-card-status">
+          <text class="health-card-status-text {{getStatusClass(gaitStatus)}}">{{gaitStatus}}</text>
+          <text class="health-card-trend {{gaitTrendClass}}">{{gaitTrend}}</text>
+        </view>
+      </view>
+
+      <view class="health-card" bindtap="onHealthDetail" data-type="cognition">
+        <text class="health-card-label">认知能力</text>
+        <view class="health-card-score-row">
+          <text class="health-card-score">{{cognitionScore}}</text>
+          <text class="health-card-unit">分</text>
+        </view>
+        <view class="health-card-bar">
+          <view class="health-card-bar-fill {{getProgressClass(cognitionStatus)}}" style="width: {{cognitionScore}}%"></view>
+        </view>
+        <view class="health-card-status">
+          <text class="health-card-status-text {{getStatusClass(cognitionStatus)}}">{{cognitionStatus}}</text>
+          <text class="health-card-trend {{cognitionTrendClass}}">{{cognitionTrend}}</text>
+        </view>
+      </view>
+
+      <view class="health-card" bindtap="onHealthDetail" data-type="voice">
+        <text class="health-card-label">语音健康</text>
+        <view class="health-card-score-row">
+          <text class="health-card-score">{{voiceScore}}</text>
+          <text class="health-card-unit">分</text>
+        </view>
+        <view class="health-card-bar">
+          <view class="health-card-bar-fill {{getProgressClass(voiceStatus)}}" style="width: {{voiceScore}}%"></view>
+        </view>
+        <view class="health-card-status">
+          <text class="health-card-status-text {{getStatusClass(voiceStatus)}}">{{voiceStatus}}</text>
+          <text class="health-card-trend {{voiceTrendClass}}">{{voiceTrend}}</text>
+        </view>
       </view>
     </view>
-    <view wx:else class="empty">
-      <text>暂无预警信息</text>
+
+    <view class="card">
+      <view class="card-title-row">
+        <text class="card-title">⚠️ 最近预警</text>
+        <text class="card-more" bindtap="navigateToAlert">查看全部 ›</text>
+      </view>
+      <view wx:if="{{alerts.length > 0}}">
+        <view wx:for="{{alerts}}" wx:key="index" class="time-line-item">
+          <view class="time-line-content">
+            <view class="alert-tag-row">
+              <view class="alert-tag {{item.level}}">{{item.type}}</view>
+              <text class="alert-time">{{item.time}}</text>
+            </view>
+            <text class="alert-message">{{item.message}}</text>
+            <view class="alert-actions">
+              <text class="alert-action" bindtap="onViewAlertDetail" data-id="{{item.id}}">查看详情</text>
+              <text class="alert-action-primary" bindtap="onCallElder">一键呼叫</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-state">
+        <text class="empty-icon">🎉</text>
+        <text class="empty-text">当前暂无预警信息</text>
+      </view>
     </view>
+
+    <view class="card">
+      <text class="card-title">⚡ 快捷操作</text>
+      <view class="quick-actions-grid">
+        <view class="quick-action-item" bindtap="onQuickCall">
+          <view class="quick-action-icon quick-action-icon-danger">📞</view>
+          <text class="quick-action-text">一键呼叫</text>
+        </view>
+        <view class="quick-action-item" bindtap="onVideoCall">
+          <view class="quick-action-icon quick-action-icon-primary">📹</view>
+          <text class="quick-action-text">视频通话</text>
+        </view>
+        <view class="quick-action-item" bindtap="onVoiceMessage">
+          <view class="quick-action-icon quick-action-icon-success">🎤</view>
+          <text class="quick-action-text">语音留言</text>
+        </view>
+        <view class="quick-action-item" bindtap="onCheckIn">
+          <view class="quick-action-icon quick-action-icon-secondary">✓</view>
+          <text class="quick-action-text">健康打卡</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="card-title">🤖 智能预警助手</text>
+      <view class="smart-assistant-card">
+        <view class="assistant-content">
+          <text class="assistant-title">{{smartSuggestion.title}}</text>
+          <text class="assistant-desc">{{smartSuggestion.content}}</text>
+        </view>
+        <view class="assistant-actions">
+          <view class="assistant-btn" bindtap="onViewTrainingVideo">查看训练视频</view>
+          <view class="assistant-btn-outline" bindtap="onBookDoctor">预约医生</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="floating-button" bindtap="onQuickCall">
+    <text class="floating-button-icon">📞</text>
   </view>
 </view>

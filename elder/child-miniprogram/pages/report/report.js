@@ -7,15 +7,27 @@ Page({
     currentElder: {},
     reportTypes: ['周报', '月报', '年报', '问诊记录'],
     currentReportTypeIndex: 0,
+    trendTab: 'week',
     riskScore: 55,
     gaitScore: 65,
     cognitionScore: 70,
     voiceScore: 60,
+    reactionScore: 68,
+    gaitTrend: '→',
+    cognitionTrend: '↑',
+    voiceTrend: '↓',
+    reactionTrend: '↓',
+    gaitTrendClass: 'trend-stable',
+    cognitionTrendClass: 'trend-up',
+    voiceTrendClass: 'trend-down',
+    reactionTrendClass: 'trend-down',
     gaitDetails: {
       stepLength: 75.5,
       stepFrequency: 85,
       symmetry: 88,
-      armSwing: 45
+      armSwing: 45,
+      stepLengthPercent: 75,
+      stepFrequencyPercent: 85
     },
     cognitionDetails: {
       memoryScore: 75,
@@ -31,6 +43,10 @@ Page({
       '多与老人交流，关注其情绪变化',
       '定期带老人进行体检，监测健康状况'
     ],
+    smartSuggestion: {
+      title: '智能建议',
+      content: '父亲步态对称性下降，建议增加平衡训练，可点击查看训练视频'
+    },
     consultationRecords: []
   },
 
@@ -54,27 +70,34 @@ Page({
         currentElderIndex: 0
       });
       this.loadReportData();
+    } else {
+      const mockElders = [
+        { name: '父亲', age: 68 },
+        { name: '母亲', age: 65 }
+      ];
+      this.setData({
+        elders: mockElders.map(elder => elder.name),
+        currentElder: mockElders[0],
+        currentElderIndex: 0
+      });
+      this.loadReportData();
     }
   },
 
   loadReportData: function() {
-    const elderName = this.data.currentElder.name;
+    const elderName = this.data.currentElder.name || '父亲';
     const reportType = this.data.reportTypes[this.data.currentReportTypeIndex];
     
-    // 根据老人和报告类型加载不同的数据
     this.updateReportData(elderName, reportType);
   },
 
-  // 根据老人和报告类型更新数据
   updateReportData: function(elderName, reportType) {
     let riskScore, gaitScore, cognitionScore, voiceScore;
     let gaitDetails, cognitionDetails, voiceDetails;
     let suggestions;
     
-    // 母亲的报告数据
     if (elderName === '母亲') {
       if (reportType === '周报') {
-        // 母亲的周报数据
         riskScore = 55;
         gaitScore = 70;
         cognitionScore = 65;
@@ -100,7 +123,6 @@ Page({
           '建议进行简单的记忆力训练，如记忆卡片游戏'
         ];
       } else if (reportType === '月报') {
-        // 母亲的月报数据
         riskScore = 60;
         gaitScore = 68;
         cognitionScore = 70;
@@ -125,8 +147,7 @@ Page({
           '保持良好的作息习惯，保证充足的睡眠时间',
           '定期监测血压和血糖，预防慢性疾病'
         ];
-      } else { // 年报
-        // 母亲的年报数据
+      } else if (reportType === '年报') {
         riskScore = 58;
         gaitScore = 72;
         cognitionScore = 75;
@@ -151,10 +172,34 @@ Page({
           '保持社交活动，增强认知能力',
           '定期体检，及时发现和处理健康问题'
         ];
+      } else {
+        riskScore = 55;
+        gaitScore = 70;
+        cognitionScore = 68;
+        voiceScore = 52;
+        gaitDetails = {
+          stepLength: 77.9,
+          stepFrequency: 88,
+          symmetry: 90,
+          armSwing: 48
+        };
+        cognitionDetails = {
+          memoryScore: 75,
+          reactionTime: 553
+        };
+        voiceDetails = {
+          logicScore: 58,
+          emotion: '中性'
+        };
+        suggestions = [
+          '建议定期进行健康问诊，跟踪健康状况',
+          '保持良好的生活习惯和社交活动',
+          '定期进行认知和语音训练',
+          '关注老人的情绪和心理状态'
+        ];
       }
     } else if (elderName === '父亲') {
       if (reportType === '周报') {
-        // 父亲的周报数据
         riskScore = 65;
         gaitScore = 55;
         cognitionScore = 75;
@@ -180,7 +225,6 @@ Page({
           '建议定期测量血压，预防心血管疾病'
         ];
       } else if (reportType === '月报') {
-        // 父亲的月报数据
         riskScore = 62;
         gaitScore = 58;
         cognitionScore = 78;
@@ -205,8 +249,7 @@ Page({
           '保持大脑活跃，参与益智游戏和社交活动',
           '定期检查视力和听力，及时调整辅助设备'
         ];
-      } else { // 年报
-        // 父亲的年报数据
+      } else if (reportType === '年报') {
         riskScore = 60;
         gaitScore = 62;
         cognitionScore = 80;
@@ -231,9 +274,33 @@ Page({
           '保持社交活动，增强认知能力',
           '定期体检，关注心血管健康'
         ];
+      } else {
+        riskScore = 62;
+        gaitScore = 58;
+        cognitionScore = 78;
+        voiceScore = 71;
+        gaitDetails = {
+          stepLength: 73.8,
+          stepFrequency: 80,
+          symmetry: 84,
+          armSwing: 42
+        };
+        cognitionDetails = {
+          memoryScore: 80,
+          reactionTime: 493
+        };
+        voiceDetails = {
+          logicScore: 72,
+          emotion: '积极'
+        };
+        suggestions = [
+          '建议关注步态健康，定期进行步态训练',
+          '保持认知活跃，参与社交和益智活动',
+          '关注语音和沟通能力的发展',
+          '整体健康状况良好，继续保持'
+        ];
       }
     } else {
-      // 默认数据
       riskScore = 55;
       gaitScore = 65;
       cognitionScore = 70;
@@ -260,27 +327,31 @@ Page({
       ];
     }
     
-    // 更新数据
     this.setData({
-      riskScore: riskScore,
-      gaitScore: gaitScore,
-      cognitionScore: cognitionScore,
-      voiceScore: voiceScore,
-      gaitDetails: gaitDetails,
-      cognitionDetails: cognitionDetails,
-      voiceDetails: voiceDetails,
-      suggestions: suggestions
+      riskScore,
+      gaitScore,
+      cognitionScore,
+      voiceScore,
+      gaitDetails,
+      cognitionDetails,
+      voiceDetails,
+      suggestions
     });
   },
 
   bindElderChange: function(e) {
     const index = e.detail.value;
     const userInfo = wx.getStorageSync('userInfo');
+    const elders = userInfo ? userInfo.elders : [
+      { name: '父亲', age: 68 },
+      { name: '母亲', age: 65 }
+    ];
+    
     this.setData({
       currentElderIndex: index,
-      currentElder: userInfo.elders[index]
+      currentElder: elders[index]
     });
-    // 切换老人后重新加载数据
+    
     this.loadReportData();
   },
 
@@ -298,7 +369,57 @@ Page({
     }
   },
 
-  // 加载健康问诊记录
+  getRiskColor: function(score) {
+    if (score < 40) return '#48BB78';
+    if (score < 60) return '#F6AD55';
+    return '#E53E3E';
+  },
+
+  getRiskLevel: function(score) {
+    if (score < 40) return '低风险';
+    if (score < 60) return '中风险';
+    return '高风险';
+  },
+
+  getRiskLevelClass: function(score) {
+    if (score < 40) return 'tag-green';
+    if (score < 60) return 'tag-orange';
+    return 'tag-red';
+  },
+
+  getRiskDesc: function(score) {
+    if (score < 40) return '健康状况良好，保持现有生活方式';
+    if (score < 60) return '需要适当关注，建议调整生活习惯';
+    return '建议及时就医，进行专业检查';
+  },
+
+  getRiskStatus: function(score) {
+    if (score < 40) return 'success';
+    if (score < 60) return 'warning';
+    return 'danger';
+  },
+
+  setTrendTab: function(e) {
+    const tab = e.currentTarget.dataset.tab;
+    this.setData({
+      trendTab: tab
+    });
+  },
+
+  onViewTrainingVideo: function() {
+    wx.showToast({
+      title: '正在打开训练视频',
+      icon: 'loading'
+    });
+  },
+
+  onBookDoctor: function() {
+    wx.showToast({
+      title: '正在预约医生',
+      icon: 'loading'
+    });
+  },
+
   loadConsultationRecords: function() {
     const that = this;
     
@@ -306,7 +427,6 @@ Page({
       title: '加载中...',
     });
 
-    // 这里应该用真实的用户ID，暂时模拟
     const userId = 'elder_001';
 
     wx.request({
@@ -335,7 +455,6 @@ Page({
             consultationRecords: records
           });
         } else {
-          // 如果没有真实数据，显示模拟数据
           that.setData({
             consultationRecords: that.getMockConsultationRecords()
           });
@@ -344,7 +463,6 @@ Page({
       fail: function(err) {
         wx.hideLoading();
         console.error('加载问诊记录失败:', err);
-        // 加载失败时也显示模拟数据
         that.setData({
           consultationRecords: that.getMockConsultationRecords()
         });
@@ -352,7 +470,6 @@ Page({
     });
   },
 
-  // 获取模拟问诊记录
   getMockConsultationRecords: function() {
     return [
       {
@@ -390,29 +507,10 @@ Page({
           { question: '今天有没有哪里不舒服？', answer: '没有' },
           { question: '有没有出门活动一下？', answer: '出去散步了' }
         ]
-      },
-      {
-        id: 'session_003',
-        mode: '症状问诊',
-        originalQuestion: '我咳嗽',
-        riskFlags: ['感染风险'],
-        summary: '老人咳嗽已有一周，有黄痰，可能存在呼吸道感染。',
-        recommendedAction: '建议就医检查，必要时使用抗生素。',
-        isCompleted: true,
-        pushedToChild: true,
-        createdAt: '2026-05-28 14:30',
-        qaPairs: [
-          { question: '咳嗽多久了？有痰吗？', answer: '有一个星期了，有痰' },
-          { question: '是干咳还是有痰？痰是什么颜色？', answer: '黄痰' },
-          { question: '有没有发烧或者胸痛？', answer: '没有发烧，有点胸痛' },
-          { question: '最近有没有感冒或者受凉？', answer: '前几天受凉了' },
-          { question: '之前有哮喘或者支气管炎吗？', answer: '以前有过支气管炎' }
-        ]
       }
     ];
   },
 
-  // 查看问诊详情
   viewConsultationDetail: function(e) {
     const recordId = e.currentTarget.dataset.id;
     const records = this.data.consultationRecords;
@@ -424,5 +522,39 @@ Page({
         url: `/pages/chat/chat?sessionId=${recordId}&viewOnly=true&qaPairs=${qaPairsString}`
       });
     }
+  },
+
+  onExportReport: function() {
+    wx.showModal({
+      title: '导出报告',
+      content: '确定要导出健康报告吗？',
+      confirmText: '导出',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showToast({
+            title: '报告导出中...',
+            icon: 'loading'
+          });
+          setTimeout(() => {
+            wx.showToast({
+              title: '导出成功',
+              icon: 'success'
+            });
+          }, 2000);
+        }
+      }
+    });
+  },
+
+  onShareReport: function() {
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    });
+    wx.showToast({
+      title: '点击右上角分享',
+      icon: 'none'
+    });
   }
 });

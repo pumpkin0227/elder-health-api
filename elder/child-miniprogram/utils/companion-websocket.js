@@ -12,7 +12,7 @@ let messageListeners = [];
  * WebSocket配置
  */
 const WS_CONFIG = {
-  url: 'ws://localhost:8000',
+  url: 'ws://192.168.153.1:8000',
   reconnectInterval: 3000,
   maxReconnectAttempts: 5
 };

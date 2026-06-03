@@ -1,118 +1,192 @@
-/* 预警卡片样式 */
+.alert-card-item {
+  display: flex;
+  padding-bottom: 28rpx;
+  position: relative;
+}
+
+.alert-card-item:last-child {
+  padding-bottom: 0;
+}
+
+.alert-card-item:last-child .alert-line {
+  display: none;
+}
+
+.alert-card-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 48rpx;
+  flex-shrink: 0;
+}
+
+.alert-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alert-dot.high {
+  background: var(--danger-color);
+  box-shadow: 0 0 0 6rpx rgba(229, 115, 115, 0.15);
+}
+
+.alert-dot.medium {
+  background: var(--warning-color);
+  box-shadow: 0 0 0 6rpx rgba(255, 183, 77, 0.15);
+}
+
+.alert-dot.low {
+  background: var(--success-color);
+  box-shadow: 0 0 0 6rpx rgba(129, 199, 132, 0.15);
+}
+
+.alert-line {
+  width: 2rpx;
+  flex: 1;
+  background: var(--border-color);
+  margin-top: 12rpx;
+  min-height: 80rpx;
+}
+
+.alert-card-content {
+  flex: 1;
+  margin-left: 16rpx;
+  background: rgba(78, 205, 196, 0.03);
+  border-radius: var(--radius-md);
+  padding: 24rpx;
+}
+
 .alert-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 12rpx;
 }
 
-.alert-card-title {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
+.alert-tag {
+  padding: 8rpx 20rpx;
+  border-radius: 100rpx;
+  font-size: 22rpx;
+  font-weight: 700;
 }
 
-.alert-type {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
+.alert-tag.high {
+  background: rgba(229, 115, 115, 0.1);
+  color: var(--danger-color);
+}
+
+.alert-tag.medium {
+  background: rgba(255, 183, 77, 0.1);
+  color: var(--warning-color);
+}
+
+.alert-tag.low {
+  background: rgba(129, 199, 132, 0.1);
+  color: var(--success-color);
 }
 
 .alert-time {
-  font-size: 14px;
+  font-size: 24rpx;
   color: var(--text-tertiary);
-  letter-spacing: 0.5px;
 }
 
 .alert-message {
-  font-size: 15px;
+  font-size: 28rpx;
   color: var(--text-secondary);
   line-height: 1.6;
+  display: block;
   margin-bottom: 16rpx;
-  letter-spacing: 0.5px;
 }
 
 .alert-card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 8rpx;
-  padding-top: 12rpx;
-  border-top: 1rpx solid var(--border-color);
 }
 
 .alert-elder {
-  font-size: 14px;
-  color: var(--text-secondary);
-  letter-spacing: 0.5px;
+  font-size: 26rpx;
+  color: var(--text-tertiary);
 }
 
-.alert-detail {
-  font-size: 14px;
-  color: var(--primary-color);
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-}
-
-.alert-detail:hover {
-  color: #357ABD;
-  transform: translateX(4rpx);
-}
-
-/* 设置项样式 */
-.setting-item {
+.alert-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid var(--border-color);
-  transition: all 0.3s ease;
+  gap: 24rpx;
 }
 
-.setting-item:last-child {
+.alert-action {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.alert-action-primary {
+  font-size: 26rpx;
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.card-count {
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.setting-section {
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.setting-section:last-child {
   border-bottom: none;
 }
 
-.setting-item:hover {
-  background-color: #F9F9F9;
-  padding-left: 12rpx;
-  border-radius: 8rpx;
-}
-
-.setting-label {
-  font-size: 16px;
-  color: var(--text-secondary);
-  letter-spacing: 0.5px;
-}
-
-/* 预警卡片样式增强 */
-.alert-card,
-.warning-card,
-.normal-card {
-  position: relative;
-  overflow: hidden;
+.setting-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
   transition: all 0.3s ease;
 }
 
-.alert-card:hover,
-.warning-card:hover,
-.normal-card:hover {
-  transform: translateY(-2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+.setting-item:active {
+  background: rgba(78, 205, 196, 0.03);
+  margin: 0 -20rpx;
+  padding: 28rpx 20rpx;
+  border-radius: var(--radius-sm);
 }
 
-/* 为不同风险等级的卡片添加不同的左侧边框 */
-.alert-card {
-  border-left: 4rpx solid var(--danger-color);
+.setting-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-sm);
+  background: rgba(78, 205, 196, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
 
-.warning-card {
-  border-left: 4rpx solid var(--warning-color);
+.setting-info {
+  flex: 1;
 }
 
-.normal-card {
-  border-left: 4rpx solid var(--success-color);
+.setting-label {
+  font-size: 30rpx;
+  color: var(--text-primary);
+  font-weight: 500;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.setting-desc {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.setting-arrow {
+  font-size: 40rpx;
+  color: var(--text-tertiary);
+  font-weight: 300;
 }

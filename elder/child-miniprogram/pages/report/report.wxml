@@ -1,156 +1,246 @@
 <view class="container">
-  <!-- 老人选择器 -->
-  <view class="card">
-    <view class="list-item">
-      <text class="text">选择老人</text>
-      <picker bindchange="bindElderChange" value="{{currentElderIndex}}" range="{{elders}}">
-        <view class="picker">
-          <text class="text" style="font-weight: 500;">{{currentElder.name}}</text>
-          <text style="color: var(--text-tertiary); margin-left: 8rpx;">▼</text>
-        </view>
-      </picker>
-    </view>
-    <view class="list-item">
-      <text class="text">报告类型</text>
-      <picker bindchange="bindReportTypeChange" value="{{currentReportTypeIndex}}" range="{{reportTypes}}">
-        <view class="picker">
-          <text class="text" style="font-weight: 500;">{{reportTypes[currentReportTypeIndex]}}</text>
-          <text style="color: var(--text-tertiary); margin-left: 8rpx;">▼</text>
-        </view>
-      </picker>
+  <view class="header-section">
+    <view class="header-content">
+      <view class="header-left">
+        <text class="header-title">📊 健康报告</text>
+        <text class="header-subtitle">{{currentElder.name}} · {{reportTypes[currentReportTypeIndex]}}</text>
+      </view>
     </view>
   </view>
 
-  <!-- 问诊记录视图 -->
-  <view wx:if="{{reportTypes[currentReportTypeIndex] === '问诊记录'}}">
-    <view wx:if="{{consultationRecords.length > 0}}">
-      <view wx:for="{{consultationRecords}}" wx:key="id" class="consultation-card" bindtap="viewConsultationDetail" data-id="{{item.id}}">
-        <view class="consultation-header">
-          <view class="consultation-mode {{item.mode === '症状问诊' ? 'symptom' : 'screening'}}">
-            <text>{{item.mode}}</text>
+  <view class="main-content">
+    <view class="card">
+      <view class="elder-report-selector">
+        <picker bindchange="bindElderChange" value="{{currentElderIndex}}" range="{{elders}}">
+          <view class="picker-row">
+            <text class="picker-label">查看对象：</text>
+            <text class="picker-value">{{currentElder.name}}</text>
+            <text class="picker-arrow">▼</text>
           </view>
-          <text class="consultation-time">{{item.createdAt}}</text>
-        </view>
-        
-        <view class="consultation-question">
-          <text class="label">主诉：</text>
-          <text>{{item.originalQuestion}}</text>
-        </view>
-        
-        <view wx:if="{{item.riskFlags.length > 0}}" class="risk-tags">
-          <text class="risk-tag" wx:for="{{item.riskFlags}}" wx:for-item="risk" wx:key="*this">
-            ⚠️ {{risk}}
-          </text>
-        </view>
-        
-        <view wx:if="{{item.summary}}" class="consultation-summary">
-          <text class="label">评估：</text>
-          <text>{{item.summary}}</text>
-        </view>
-        
-        <view wx:if="{{item.recommendedAction}}" class="consultation-action">
-          <text class="label">建议：</text>
-          <text>{{item.recommendedAction}}</text>
-        </view>
-        
-        <view class="consultation-footer">
-          <text class="consultation-status {{item.pushedToChild ? 'pushed' : ''}}">
-            {{item.pushedToChild ? '✓ 已推送' : '未推送'}}
-          </text>
-          <text class="consultation-detail">查看详情 →</text>
-        </view>
+        </picker>
+        <picker bindchange="bindReportTypeChange" value="{{currentReportTypeIndex}}" range="{{reportTypes}}">
+          <view class="picker-row">
+            <text class="picker-label">报告类型：</text>
+            <text class="picker-value">{{reportTypes[currentReportTypeIndex]}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
       </view>
     </view>
-    
-    <view wx:else class="empty-state">
-      <text class="empty-icon">📋</text>
-      <text class="empty-text">暂无问诊记录</text>
-      <text class="empty-desc">老人完成问诊后，这里会显示记录</text>
-    </view>
-  </view>
 
-  <!-- 普通报告视图 -->
-  <view wx:else>
-    <!-- 健康概览 -->
     <view class="card">
-      <text class="title">健康概览</text>
-      <view class="health-overview-grid">
-        <view class="health-overview-item">
-          <text class="health-overview-label">风险评分</text>
-          <text class="{{riskScore > 70 ? 'tag tag-red' : riskScore > 40 ? 'tag tag-orange' : 'tag tag-green'}}">{{riskScore}}分</text>
+      <view class="title">
+        <text class="title-icon">📈</text>
+        <text>风险评估</text>
+      </view>
+      <view class="risk-overview">
+        <view class="risk-score-section">
+          <view class="risk-score-row">
+            <text class="risk-score">{{riskScore}}</text>
+            <text class="risk-score-unit">分</text>
+          </view>
+          <view class="risk-bar">
+            <view class="risk-bar-fill" style="width: {{riskScore}}%;" data-status="{{getRiskStatus(riskScore)}}"></view>
+          </view>
+          <view class="risk-bar-info">
+            <text class="risk-bar-percent">{{riskScore}}%</text>
+            <text class="risk-bar-status {{getRiskStatus(riskScore)}}">{{getRiskLevel(riskScore)}}</text>
+          </view>
         </view>
-        <view class="health-overview-item">
-          <text class="health-overview-label">步态状况</text>
-          <text class="{{gaitScore > 70 ? 'tag tag-green' : gaitScore > 40 ? 'tag tag-orange' : 'tag tag-red'}}">{{gaitScore}}分</text>
+      </view>
+      <view class="risk-dimensions">
+        <view class="risk-dimension-item">
+          <text class="dimension-name">步态健康</text>
+          <view class="dimension-score-row">
+            <text class="dimension-score">{{gaitScore}}</text>
+            <text class="dimension-trend {{gaitTrendClass}}">{{gaitTrend}}</text>
+          </view>
         </view>
-        <view class="health-overview-item">
-          <text class="health-overview-label">认知状况</text>
-          <text class="{{cognitionScore > 70 ? 'tag tag-green' : cognitionScore > 40 ? 'tag tag-orange' : 'tag tag-red'}}">{{cognitionScore}}分</text>
+        <view class="risk-dimension-item">
+          <text class="dimension-name">认知能力</text>
+          <view class="dimension-score-row">
+            <text class="dimension-score">{{cognitionScore}}</text>
+            <text class="dimension-trend {{cognitionTrendClass}}">{{cognitionTrend}}</text>
+          </view>
         </view>
-        <view class="health-overview-item">
-          <text class="health-overview-label">语音状况</text>
-          <text class="{{voiceScore > 70 ? 'tag tag-green' : voiceScore > 40 ? 'tag tag-orange' : 'tag tag-red'}}">{{voiceScore}}分</text>
+        <view class="risk-dimension-item">
+          <text class="dimension-name">反应时间</text>
+          <view class="dimension-score-row">
+            <text class="dimension-score">{{reactionScore}}</text>
+            <text class="dimension-trend {{reactionTrendClass}}">{{reactionTrend}}</text>
+          </view>
         </view>
       </view>
     </view>
 
-    <!-- 趋势图表 -->
     <view class="card">
-      <text class="title">趋势分析</text>
-      <view class="chart-container">
-        <view class="chart-placeholder">
-          <text class="chart-title">风险评分趋势图</text>
-          <text class="chart-subtitle">（模拟图表）</text>
+      <view class="title">
+        <text class="title-icon">💪</text>
+        <text>详细指标</text>
+      </view>
+      <view class="indicators-grid">
+        <view class="indicator-card">
+          <view class="indicator-header">
+            <text class="indicator-icon">🦶</text>
+            <text class="indicator-name">步态健康</text>
+          </view>
+          <view class="indicator-score-row">
+            <text class="indicator-score">{{gaitScore}}</text>
+            <text class="indicator-unit">分</text>
+          </view>
+          <view class="indicator-details">
+            <view class="detail-item">
+              <text class="detail-label">步幅</text>
+              <text class="detail-value">{{gaitDetails.stepLength}}cm</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{gaitDetails.stepLengthPercent}}%"></view>
+              </view>
+            </view>
+            <view class="detail-item">
+              <text class="detail-label">步频</text>
+              <text class="detail-value">{{gaitDetails.stepFrequency}}步/分</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{gaitDetails.stepFrequencyPercent}}%"></view>
+              </view>
+            </view>
+            <view class="detail-item">
+              <text class="detail-label">对称性</text>
+              <text class="detail-value">{{gaitDetails.symmetry}}%</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{gaitDetails.symmetry}}%"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="indicator-card">
+          <view class="indicator-header">
+            <text class="indicator-icon">🧠</text>
+            <text class="indicator-name">认知能力</text>
+          </view>
+          <view class="indicator-score-row">
+            <text class="indicator-score">{{cognitionScore}}</text>
+            <text class="indicator-unit">分</text>
+          </view>
+          <view class="indicator-details">
+            <view class="detail-item">
+              <text class="detail-label">记忆</text>
+              <text class="detail-value">{{cognitionDetails.memoryScore}}分</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{cognitionDetails.memoryScore}}%"></view>
+              </view>
+            </view>
+            <view class="detail-item">
+              <text class="detail-label">反应</text>
+              <text class="detail-value">{{cognitionDetails.reactionTime}}ms</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{100 - cognitionDetails.reactionTime / 10}}%"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="indicator-card">
+          <view class="indicator-header">
+            <text class="indicator-icon">🎙️</text>
+            <text class="indicator-name">语音健康</text>
+          </view>
+          <view class="indicator-score-row">
+            <text class="indicator-score">{{voiceScore}}</text>
+            <text class="indicator-unit">分</text>
+          </view>
+          <view class="indicator-details">
+            <view class="detail-item">
+              <text class="detail-label">逻辑</text>
+              <text class="detail-value">{{voiceDetails.logicScore}}分</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{voiceDetails.logicScore}}%"></view>
+              </view>
+            </view>
+            <view class="detail-item">
+              <text class="detail-label">情绪</text>
+              <text class="detail-value">{{voiceDetails.emotion}}</text>
+              <view class="detail-bar">
+                <view class="detail-bar-fill" style="width: {{voiceDetails.emotion === '稳定' ? 85 : voiceDetails.emotion === '一般' ? 60 : 35}}%"></view>
+              </view>
+            </view>
+          </view>
         </view>
       </view>
     </view>
 
-    <!-- 详细指标 -->
     <view class="card">
-      <text class="title">详细指标</text>
-      <view class="metrics-grid">
-        <view class="metric-item">
-          <text class="metric-label">步幅</text>
-          <text class="metric-value">{{gaitDetails.stepLength}} cm</text>
+      <view class="title">
+        <text class="title-icon">📅</text>
+        <text>趋势分析</text>
+        <view class="trend-tabs">
+          <view class="trend-tab {{trendTab === 'day' ? 'active' : ''}}" bindtap="setTrendTab" data-tab="day">日</view>
+          <view class="trend-tab {{trendTab === 'week' ? 'active' : ''}}" bindtap="setTrendTab" data-tab="week">周</view>
+          <view class="trend-tab {{trendTab === 'month' ? 'active' : ''}}" bindtap="setTrendTab" data-tab="month">月</view>
         </view>
-        <view class="metric-item">
-          <text class="metric-label">步频</text>
-          <text class="metric-value">{{gaitDetails.stepFrequency}} 步/分钟</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">对称性</text>
-          <text class="metric-value">{{gaitDetails.symmetry}}%</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">摆臂幅度</text>
-          <text class="metric-value">{{gaitDetails.armSwing}} 度</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">记忆配对得分</text>
-          <text class="metric-value">{{cognitionDetails.memoryScore}}分</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">反应时间</text>
-          <text class="metric-value">{{cognitionDetails.reactionTime}} ms</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">语音逻辑得分</text>
-          <text class="metric-value">{{voiceDetails.logicScore}}分</text>
-        </view>
-        <view class="metric-item">
-          <text class="metric-label">情感倾向</text>
-          <text class="metric-value">{{voiceDetails.emotion}}</text>
+      </view>
+      <view class="trend-summary">
+        <text class="trend-text">近7天趋势：</text>
+        <view class="trend-items">
+          <view class="trend-item trend-up">↑ 步态改善</view>
+          <view class="trend-item trend-stable">→ 认知稳定</view>
+          <view class="trend-item trend-down">↓ 反应稍降</view>
         </view>
       </view>
     </view>
 
-    <!-- 建议行动 -->
     <view class="card">
-      <text class="title">建议行动</text>
-      <view class="suggestions-list">
-        <view wx:for="{{suggestions}}" wx:key="index" class="suggestion-item">
-          <text class="suggestion-icon">•</text>
-          <text class="suggestion-text">{{item}}</text>
+      <view class="title">
+        <text class="title-icon">💡</text>
+        <text>建议行动</text>
+      </view>
+      <view class="suggestions-card">
+        <view class="suggestion-header">
+          <text class="suggestion-title">{{smartSuggestion.title}}</text>
+        </view>
+        <text class="suggestion-desc">{{smartSuggestion.content}}</text>
+        <view class="suggestion-actions">
+          <view class="suggestion-btn" bindtap="onViewTrainingVideo">查看训练视频</view>
+          <view class="suggestion-btn-outline" bindtap="onBookDoctor">一键预约医生</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{reportTypes[currentReportTypeIndex] === '问诊记录'}}" class="card">
+      <view class="title">
+        <text class="title-icon">📋</text>
+        <text>问诊记录</text>
+      </view>
+      <view wx:if="{{consultationRecords.length > 0}}">
+        <view wx:for="{{consultationRecords}}" wx:key="id" class="consultation-record" bindtap="viewConsultationDetail" data-id="{{item.id}}">
+          <view class="record-header">
+            <view class="record-mode {{item.mode === '症状问诊' ? 'mode-danger' : 'mode-normal'}}">
+              <text>{{item.mode}}</text>
+            </view>
+            <text class="record-time">{{item.createdAt}}</text>
+          </view>
+          <text class="record-question">问：{{item.originalQuestion}}</text>
+          <view class="record-summary">
+            <text>{{item.summary}}</text>
+          </view>
+          <view class="record-actions">
+            <text class="record-action">查看详情</text>
+            <text class="record-action-primary" wx:if="{{item.pushedToChild}}">已推送</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty">
+        <text>暂无问诊记录</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="button-group">
+        <view class="button button-outline" bindtap="onExportReport">
+          <text>📥 导出报告</text>
+        </view>
+        <view class="button" bindtap="onShareReport">
+          <text>🔗 分享报告</text>
         </view>
       </view>
     </view>

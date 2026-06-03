@@ -8,12 +8,14 @@ Page({
       {
         id: 'elder001',
         name: '父亲',
-        age: 68
+        age: 68,
+        isDefault: true
       },
       {
         id: 'elder002',
         name: '母亲',
-        age: 65
+        age: 65,
+        isDefault: false
       }
     ],
     notificationSettings: {
@@ -74,6 +76,82 @@ Page({
 
   saveNotificationSettings: function() {
     wx.setStorageSync('notificationSettings', this.data.notificationSettings);
+  },
+
+  onEditElder: function(e) {
+    const index = e.currentTarget.dataset.index;
+    const elder = this.data.elders[index];
+    wx.showModal({
+      title: '编辑老人信息',
+      content: `姓名：${elder.name}\n年龄：${elder.age}岁`,
+      confirmText: '编辑',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showToast({
+            title: '功能开发中',
+            icon: 'none'
+          });
+        }
+      }
+    });
+  },
+
+  onSetDefault: function(e) {
+    const index = e.currentTarget.dataset.index;
+    const elders = this.data.elders.map((elder, i) => ({
+      ...elder,
+      isDefault: i === index
+    }));
+    this.setData({ elders });
+    wx.showToast({
+      title: '已设为默认守护人',
+      icon: 'success'
+    });
+  },
+
+  onAddElder: function() {
+    wx.showModal({
+      title: '添加老人',
+      content: '请输入老人信息',
+      confirmText: '添加',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showToast({
+            title: '功能开发中',
+            icon: 'none'
+          });
+        }
+      }
+    });
+  },
+
+  onFeedback: function() {
+    wx.showModal({
+      title: '一键反馈',
+      content: '感谢您的反馈！请描述您遇到的问题或建议。',
+      editable: true,
+      confirmText: '提交',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showToast({
+            title: '反馈已提交',
+            icon: 'success'
+          });
+        }
+      }
+    });
+  },
+
+  onPrivacyPolicy: function() {
+    wx.showModal({
+      title: '隐私政策',
+      content: '我们非常重视您的隐私保护...',
+      confirmText: '知道了',
+      showCancel: false
+    });
   },
 
   logout: function() {

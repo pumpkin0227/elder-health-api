@@ -1,204 +1,250 @@
-/* 信息项样式 */
+.info-list {
+  padding-top: 8rpx;
+}
+
 .info-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx 0;
+  padding: 24rpx 0;
   border-bottom: 1rpx solid var(--border-color);
-  transition: all 0.3s ease;
 }
 
 .info-item:last-child {
   border-bottom: none;
 }
 
-.info-item:hover {
-  background-color: #F9F9F9;
-  padding-left: 12rpx;
-  border-radius: 8rpx;
-}
-
 .info-label {
-  font-size: 16px;
+  font-size: 28rpx;
   color: var(--text-secondary);
-  letter-spacing: 0.5px;
 }
 
 .info-value {
-  font-size: 16px;
-  color: var(--text-tertiary);
-  letter-spacing: 0.5px;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
-/* 老人项样式 */
 .elder-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid var(--border-color);
-  transition: all 0.3s ease;
-}
-
-.elder-item:hover {
-  background-color: #F9F9F9;
-  padding-left: 12rpx;
-  border-radius: 8rpx;
-}
-
-.elder-info {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-
-.elder-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
-}
-
-.elder-age {
-  font-size: 14px;
-  color: var(--text-tertiary);
-  letter-spacing: 0.5px;
-}
-
-.action-text {
-  font-size: 14px;
-  color: var(--primary-color);
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-}
-
-.action-text:hover {
-  color: #357ABD;
-  transform: translateX(4rpx);
-}
-
-/* 添加老人项样式 */
-.add-elder-item {
   padding: 24rpx 0;
-  text-align: center;
-  margin-top: 12rpx;
-  background-color: #F9F9F9;
-  border-radius: 12rpx;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.add-elder-item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4rpx;
-  background: linear-gradient(to right, var(--primary-color), var(--info-color));
-  border-radius: 12rpx 12rpx 0 0;
-}
-
-.add-elder-item:hover {
-  background-color: #F0F0F0;
-  transform: translateY(-2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-}
-
-.add-elder-text {
-  font-size: 16px;
-  color: var(--primary-color);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-}
-
-.add-elder-text:hover {
-  color: #357ABD;
-  transform: scale(1.05);
-}
-
-/* 操作项样式 */
-.action-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20rpx 0;
   border-bottom: 1rpx solid var(--border-color);
-  cursor: pointer;
   transition: all 0.3s ease;
 }
 
-.action-item:last-child {
+.elder-item:last-of-type {
   border-bottom: none;
 }
 
-.action-item:hover {
-  background-color: #F9F9F9;
-  padding-left: 12rpx;
-  border-radius: 8rpx;
-  transform: translateX(4rpx);
+.elder-item:active {
+  background: rgba(78, 205, 196, 0.03);
+  margin: 0 -20rpx;
+  padding: 24rpx 20rpx;
+  border-radius: var(--radius-sm);
 }
 
-.action-label {
-  font-size: 16px;
-  color: var(--text-secondary);
-  letter-spacing: 0.5px;
+.elder-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
 
-.action-arrow {
-  font-size: 16px;
+.elder-info {
+  flex: 1;
+}
+
+.elder-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 4rpx;
+}
+
+.elder-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.default-badge {
+  padding: 4rpx 16rpx;
+  background: var(--primary-color);
+  color: white;
+  font-size: 20rpx;
+  border-radius: 100rpx;
+}
+
+.elder-age {
+  font-size: 26rpx;
   color: var(--text-tertiary);
-  transition: all 0.3s ease;
 }
 
-.action-item:hover .action-arrow {
+.elder-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.elder-action {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.elder-action-primary {
+  font-size: 26rpx;
   color: var(--primary-color);
-  transform: translateX(4rpx);
+  font-weight: 600;
 }
 
-/* 退出登录项样式 */
-.logout-item {
-  padding: 24rpx 0;
-  text-align: center;
-  background-color: rgba(244, 67, 54, 0.05);
-  border-radius: 12rpx;
+.add-elder-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 32rpx;
+  margin-top: 16rpx;
+  background: rgba(78, 205, 196, 0.03);
+  border-radius: var(--radius-md);
+  border: 2rpx dashed var(--border-color);
   transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
 }
 
-.logout-item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4rpx;
-  background: linear-gradient(to right, var(--danger-color), #FF5252);
-  border-radius: 12rpx 12rpx 0 0;
+.add-elder-item:active {
+  background: rgba(78, 205, 196, 0.06);
+  border-color: var(--primary-color);
 }
 
-.logout-item:hover {
-  background-color: rgba(244, 67, 54, 0.1);
-  transform: translateY(-2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+.add-elder-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 300;
+}
+
+.add-elder-text {
+  font-size: 28rpx;
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.setting-list {
+  padding-top: 8rpx;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-sm);
+  background: rgba(78, 205, 196, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.setting-info {
+  flex: 1;
+}
+
+.setting-label {
+  font-size: 30rpx;
+  color: var(--text-primary);
+  font-weight: 500;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.setting-desc {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.about-list {
+  padding-top: 8rpx;
+}
+
+.about-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.about-item:last-child {
+  border-bottom: none;
+}
+
+.about-label {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+.about-value {
+  font-size: 28rpx;
+  color: var(--text-tertiary);
+}
+
+.about-action:active {
+  background: rgba(78, 205, 196, 0.03);
+  margin: 0 -20rpx;
+  padding: 24rpx 20rpx;
+  border-radius: var(--radius-sm);
+}
+
+.about-arrow {
+  font-size: 40rpx;
+  color: var(--text-tertiary);
+  font-weight: 300;
+}
+
+.logout-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 32rpx;
+  background: rgba(229, 115, 115, 0.05);
+  border-radius: var(--radius-md);
+  transition: all 0.3s ease;
+}
+
+.logout-item:active {
+  background: rgba(229, 115, 115, 0.1);
+}
+
+.logout-icon {
+  font-size: 32rpx;
 }
 
 .logout-text {
-  font-size: 16px;
+  font-size: 30rpx;
   color: var(--danger-color);
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-}
-
-.logout-text:hover {
-  color: #D32F2F;
-  transform: scale(1.05);
 }

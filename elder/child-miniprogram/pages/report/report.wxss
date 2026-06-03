@@ -1,325 +1,350 @@
-/* 健康概览网格布局 */
-.health-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16rpx;
-  margin-top: 8rpx;
-}
-
-.health-overview-item {
+.header-left {
   display: flex;
   flex-direction: column;
-  padding: 24rpx;
-  background-color: #F9F9F9;
-  border-radius: 12rpx;
-  transition: all 0.3s ease;
+}
+
+.main-content {
+  margin-top: -20rpx;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
 }
 
-.health-overview-item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4rpx;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--primary-color), var(--info-color));
-  border-radius: 12rpx 0 0 12rpx;
-}
-
-.health-overview-item:hover {
-  background-color: #F0F0F0;
-  transform: translateY(-2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-}
-
-.health-overview-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-bottom: 8rpx;
-  letter-spacing: 0.5px;
-}
-
-/* 图表占位符样式 */
-.chart-placeholder {
+.elder-report-selector {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 20rpx;
+}
+
+.picker-row {
+  display: flex;
   align-items: center;
-  height: 100%;
-  width: 100%;
-  background-color: #F9F9F9;
-  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  background: linear-gradient(135deg, rgba(26, 58, 92, 0.03) 0%, rgba(46, 92, 138, 0.03) 100%);
+  border-radius: var(--radius-sm);
   transition: all 0.3s ease;
 }
 
-.chart-placeholder:hover {
-  background-color: #F0F0F0;
-  transform: scale(1.02);
+.picker-row:active {
+  background: linear-gradient(135deg, rgba(26, 58, 92, 0.08) 0%, rgba(46, 92, 138, 0.08) 100%);
 }
 
-.chart-title {
-  font-size: 16px;
-  color: var(--text-secondary);
-  margin-bottom: 16rpx;
-  letter-spacing: 0.5px;
-}
-
-.chart-subtitle {
-  font-size: 14px;
+.picker-label {
+  font-size: 28rpx;
   color: var(--text-tertiary);
-  letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
 
-/* 指标网格布局 */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16rpx;
+.picker-value {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-left: 8rpx;
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-left: 8rpx;
+}
+
+.risk-overview {
+  display: flex;
+  align-items: center;
+  gap: 48rpx;
+  margin-top: 20rpx;
+}
+
+.risk-gauge {
+  flex-shrink: 0;
+}
+
+.risk-gauge-ring {
+  width: 200rpx;
+  height: 200rpx;
+  position: relative;
+}
+
+.risk-gauge-bg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--border-color) 0deg,
+    var(--border-color) 360deg
+  );
+}
+
+.risk-gauge-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  mask: radial-gradient(
+    transparent 80rpx,
+    black 82rpx,
+    black 98rpx,
+    transparent 100rpx
+  );
+  -webkit-mask: radial-gradient(
+    transparent 80rpx,
+    black 82rpx,
+    black 98rpx,
+    transparent 100rpx
+  );
+}
+
+.risk-gauge-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.risk-gauge-value {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  display: block;
+}
+
+.risk-gauge-label {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
   margin-top: 8rpx;
+  display: block;
 }
 
-.metric-item {
+.risk-level {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 20rpx;
-  background-color: #F9F9F9;
-  border-radius: 12rpx;
-  transition: all 0.3s ease;
+  gap: 16rpx;
+}
+
+.risk-level-badge {
+  padding: 16rpx 32rpx;
+  border-radius: var(--radius-md);
+  font-size: 32rpx;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.risk-level-desc {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.indicators-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24rpx;
+  margin-top: 20rpx;
+}
+
+.indicator-card {
+  background: linear-gradient(135deg, rgba(26, 58, 92, 0.03) 0%, rgba(46, 92, 138, 0.03) 100%);
+  border-radius: var(--radius-md);
+  padding: 32rpx;
   position: relative;
   overflow: hidden;
 }
 
-.metric-item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4rpx;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--secondary-color), var(--success-color));
-  border-radius: 12rpx 0 0 12rpx;
+.indicator-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
 }
 
-.metric-item:hover {
-  background-color: #F0F0F0;
-  transform: translateY(-2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+.indicator-icon {
+  font-size: 40rpx;
+  margin-right: 12rpx;
 }
 
-.metric-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-bottom: 4rpx;
-  letter-spacing: 0.5px;
-}
-
-.metric-value {
-  font-size: 16px;
-  font-weight: 600;
+.indicator-name {
+  font-size: 30rpx;
   color: var(--text-primary);
-  letter-spacing: 0.5px;
+  font-weight: 600;
 }
 
-/* 建议行动列表样式 */
+.indicator-score-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 16rpx;
+}
+
+.indicator-score {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.indicator-unit {
+  font-size: 28rpx;
+  color: var(--text-tertiary);
+  margin-left: 8rpx;
+}
+
+.indicator-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .suggestions-list {
-  margin-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 20rpx;
 }
 
 .suggestion-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 16rpx;
-  padding-left: 8rpx;
-  position: relative;
-  transition: all 0.3s ease;
-  padding: 16rpx;
-  background-color: #F9F9F9;
-  border-radius: 8rpx;
-}
-
-.suggestion-item:last-child {
-  margin-bottom: 0;
-}
-
-.suggestion-item:hover {
-  background-color: #F0F0F0;
-  transform: translateX(8rpx);
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  gap: 20rpx;
+  padding: 24rpx;
+  background: linear-gradient(135deg, rgba(72, 187, 120, 0.05) 0%, rgba(56, 178, 172, 0.05) 100%);
+  border-radius: var(--radius-sm);
+  border-left: 4rpx solid var(--success-color);
 }
 
 .suggestion-icon {
-  font-size: 16px;
-  color: var(--primary-color);
-  margin-right: 12rpx;
-  margin-top: 2rpx;
-  font-weight: 600;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: var(--gradient-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24rpx;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .suggestion-text {
-  font-size: 15px;
+  flex: 1;
+  font-size: 28rpx;
   color: var(--text-secondary);
   line-height: 1.6;
-  flex: 1;
-  letter-spacing: 0.5px;
 }
 
-/* 问诊记录卡片样式 */
-.consultation-card {
-  background-color: #FFFFFF;
-  border-radius: 16rpx;
+.consultation-record {
+  background: linear-gradient(135deg, rgba(26, 58, 92, 0.03) 0%, rgba(46, 92, 138, 0.03) 100%);
+  border-radius: var(--radius-md);
   padding: 24rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 20rpx;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
 }
 
-.consultation-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 6rpx;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--primary-color), var(--info-color));
+.consultation-record:active {
+  background: linear-gradient(135deg, rgba(26, 58, 92, 0.08) 0%, rgba(46, 92, 138, 0.08) 100%);
+  transform: translateX(4rpx);
 }
 
-.consultation-card:active {
-  transform: scale(0.98);
-  box-shadow: 0 1rpx 6rpx rgba(0, 0, 0, 0.12);
-}
-
-.consultation-header {
+.record-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16rpx;
 }
 
-.consultation-mode {
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 13px;
-  font-weight: 500;
+.record-mode {
+  padding: 8rpx 16rpx;
+  border-radius: 100rpx;
+  font-size: 22rpx;
+  font-weight: 600;
 }
 
-.consultation-mode.symptom {
-  background-color: #FEF3F3;
+.mode-danger {
+  background: linear-gradient(135deg, rgba(229, 62, 62, 0.15) 0%, rgba(197, 48, 48, 0.15) 100%);
   color: var(--danger-color);
 }
 
-.consultation-mode.screening {
-  background-color: #F0F9FF;
-  color: var(--info-color);
+.mode-normal {
+  background: linear-gradient(135deg, rgba(72, 187, 120, 0.15) 0%, rgba(56, 178, 172, 0.15) 100%);
+  color: var(--success-color);
 }
 
-.consultation-time {
-  font-size: 13px;
+.record-time {
+  font-size: 24rpx;
   color: var(--text-tertiary);
 }
 
-.consultation-question {
-  margin-bottom: 12rpx;
-  line-height: 1.5;
-}
-
-.consultation-question .label {
-  font-size: 14px;
-  font-weight: 500;
+.record-question {
+  font-size: 28rpx;
   color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 12rpx;
+  display: block;
 }
 
-.consultation-question text {
-  font-size: 15px;
+.record-summary {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.record-summary text {
+  font-size: 26rpx;
   color: var(--text-secondary);
-}
-
-.risk-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  margin-bottom: 12rpx;
-}
-
-.risk-tag {
-  background-color: #FEF3F3;
-  color: var(--danger-color);
-  padding: 6rpx 16rpx;
-  border-radius: 8rpx;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.consultation-summary,
-.consultation-action {
-  margin-bottom: 12rpx;
   line-height: 1.6;
 }
 
-.consultation-summary .label,
-.consultation-action .label {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.consultation-summary text,
-.consultation-action text {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-.consultation-footer {
+.record-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #F0F0F0;
 }
 
-.consultation-status {
-  font-size: 13px;
+.record-action {
+  font-size: 26rpx;
   color: var(--text-tertiary);
 }
 
-.consultation-status.pushed {
+.record-action-primary {
+  font-size: 26rpx;
   color: var(--success-color);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.consultation-detail {
-  font-size: 14px;
-  color: var(--primary-color);
-  font-weight: 500;
+.button-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
 }
 
-/* 空状态样式 */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 120rpx 40rpx;
-}
-
-.empty-icon {
-  font-size: 80px;
-  margin-bottom: 24rpx;
-  opacity: 0.5;
-}
-
-.empty-text {
-  font-size: 17px;
-  color: var(--text-secondary);
-  margin-bottom: 8rpx;
-  font-weight: 500;
-}
-
-.empty-desc {
-  font-size: 14px;
-  color: var(--text-tertiary);
+.button-group .button {
+  padding: 24rpx;
+  font-size: 28rpx;
 }

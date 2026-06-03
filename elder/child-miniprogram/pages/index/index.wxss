@@ -1,153 +1,95 @@
-/* 顶部功能图标 */
-.top-actions {
+.header-content {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20rpx;
-  padding: 20rpx;
-  background-color: var(--card-background);
-  border-radius: 12rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
-}
-
-.action-item {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 30%;
-  cursor: pointer;
-  transition: transform 0.2s ease;
 }
 
-.action-item:hover {
-  transform: translateY(-4rpx);
+.main-content {
+  margin-top: -20rpx;
+  position: relative;
+  z-index: 1;
+  padding-bottom: 140rpx;
 }
 
-.action-icon {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 24rpx;
+.fall-alert-card {
+  background: var(--danger-color);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin: 0 24rpx 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(229, 115, 115, 0.2);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 4rpx 12rpx rgba(229, 115, 115, 0.2);
+  }
+  50% {
+    box-shadow: 0 6rpx 16rpx rgba(229, 115, 115, 0.3);
+  }
+}
+
+.fall-alert-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 12rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
 }
 
-.action-icon:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+.fall-alert-icon {
+  font-size: 36rpx;
 }
 
-.report-icon {
-  background: linear-gradient(135deg, #4A90E2, #5DADE2);
-}
-
-.alert-icon {
-  background: linear-gradient(135deg, #FF6B35, #FF8C42);
-}
-
-.settings-icon {
-  background: linear-gradient(135deg, #95A5A6, #BDC3C7);
-}
-
-.icon {
-  font-size: 52rpx;
+.fall-alert-title {
+  font-size: 32rpx;
+  font-weight: 700;
   color: white;
 }
 
-.action-text {
-  font-size: 14px;
-  color: var(--text-secondary);
-  text-align: center;
-  font-weight: 500;
+.fall-alert-time {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.85);
+  display: block;
+  margin-bottom: 20rpx;
 }
 
-/* 健康状态网格布局 - 使用 flex 替代 grid 以提高兼容性 */
-.health-status-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-top: 8rpx;
-}
-
-.health-status-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 30%;
-  padding: 20rpx;
-  background-color: #F9F9F9;
-  border-radius: 8rpx;
-  transition: background-color 0.3s ease;
-  box-sizing: border-box;
-}
-
-.health-status-item:hover {
-  background-color: #F0F0F0;
-}
-
-.health-status-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-bottom: 8rpx;
-}
-
-/* 预警卡片样式 */
-.alert-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
-
-.alert-type {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.alert-time {
-  font-size: 14px;
-  color: var(--text-tertiary);
-}
-
-.alert-message {
-  font-size: 15px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  letter-spacing: 0.5px;
-}
-
-/* 新增功能入口样式 */
-.feature-grid {
+.fall-alert-actions {
   display: flex;
   gap: 20rpx;
-  margin-top: 20rpx;
 }
 
-.feature-item {
+.fall-alert-btn {
   flex: 1;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: white;
+}
+
+.floating-button {
+  position: fixed;
+  right: 32rpx;
+  bottom: 160rpx;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: var(--danger-color);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 30rpx 20rpx;
-  background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
-  border-radius: 20rpx;
-  border: 2rpx solid #e8edff;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(229, 115, 115, 0.2);
+  z-index: 999;
+  transition: all 0.3s ease;
 }
 
-.feature-item:active {
-  background: linear-gradient(135deg, #eef4ff 0%, #e0eaff 100%);
+.floating-button:active {
+  transform: scale(0.95);
+  box-shadow: 0 2rpx 8rpx rgba(229, 115, 115, 0.15);
 }
 
-.feature-icon {
-  font-size: 60rpx;
-  margin-bottom: 15rpx;
-}
-
-.feature-text {
-  font-size: 24rpx;
-  color: #4A90E2;
-  font-weight: 500;
+.floating-button-icon {
+  font-size: 48rpx;
 }

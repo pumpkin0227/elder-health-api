@@ -3,7 +3,9 @@ Page({
     alerts: [],
     gaitAlert: true,
     cognitionAlert: true,
-    voiceAlert: true
+    voiceAlert: true,
+    silentStart: '22:00',
+    silentEnd: '07:00'
   },
 
   onLoad: function() {
@@ -89,5 +91,32 @@ Page({
       voiceAlert: this.data.voiceAlert
     };
     wx.setStorageSync('alertSettings', settings);
+  },
+
+  onViewDetail: function(e) {
+    const alertId = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: '预警详情',
+      content: '这里显示预警的详细信息和建议操作',
+      confirmText: '知道了',
+      showCancel: false
+    });
+  },
+
+  onCallElder: function() {
+    wx.showModal({
+      title: '一键呼叫',
+      content: '确定要呼叫父母吗？',
+      confirmText: '呼叫',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showToast({
+            title: '正在呼叫...',
+            icon: 'loading'
+          });
+        }
+      }
+    });
   }
 });
