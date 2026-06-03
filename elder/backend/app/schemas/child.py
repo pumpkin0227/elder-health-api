@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import List, Optional
+from datetime import datetime
 
 class AlertItem(BaseModel):
     id: str
@@ -12,6 +13,31 @@ class AlertItem(BaseModel):
 class AlertsResponse(BaseModel):
     alerts: List[AlertItem]
     total: int
+
+class FallAlertItem(BaseModel):
+    id: str
+    elder_id: str
+    elder_name: str
+    fall_time: str
+    location: Optional[str] = None
+    severity: str
+    status: str
+    handled: bool
+    created_at: datetime
+
+class FallAlertsResponse(BaseModel):
+    alerts: List[FallAlertItem]
+    total: int
+    has_new: bool
+
+class FallAlertHandleRequest(BaseModel):
+    alert_id: str
+    action: str
+    notes: Optional[str] = None
+
+class FallAlertHandleResponse(BaseModel):
+    success: bool
+    message: str
 
 class GaitDetails(BaseModel):
     stepLength: float
@@ -69,3 +95,96 @@ class SettingsRequest(BaseModel):
 class SettingsResponse(BaseModel):
     success: bool
     message: str
+
+class VoiceMessageItem(BaseModel):
+    id: str
+    child_id: str
+    elder_id: str
+    audio_url: str
+    duration: int
+    message_type: str
+    created_at: datetime
+    played: bool
+
+class VoiceMessageCreateRequest(BaseModel):
+    elder_id: str
+    audio_url: str
+    duration: int
+    message_type: str
+
+class VoiceMessageCreateResponse(BaseModel):
+    success: bool
+    message_id: str
+    message: str
+
+class VoiceMessagesResponse(BaseModel):
+    messages: List[VoiceMessageItem]
+    total: int
+
+class CheckInItem(BaseModel):
+    id: str
+    child_id: str
+    elder_id: str
+    check_in_date: str
+    health_status: str
+    notes: Optional[str] = None
+    created_at: datetime
+
+class CheckInCreateRequest(BaseModel):
+    elder_id: str
+    health_status: str
+    notes: Optional[str] = None
+
+class CheckInCreateResponse(BaseModel):
+    success: bool
+    check_in_id: str
+    message: str
+
+class CheckInsResponse(BaseModel):
+    check_ins: List[CheckInItem]
+    total: int
+    streak: int
+
+class NotificationSettingItem(BaseModel):
+    alert_type: str
+    enabled: bool
+    quiet_hours_start: Optional[str] = None
+    quiet_hours_end: Optional[str] = None
+    push_enabled: bool
+
+class NotificationSettingsResponse(BaseModel):
+    settings: List[NotificationSettingItem]
+    quiet_hours_enabled: bool
+
+class NotificationSettingsUpdateRequest(BaseModel):
+    alert_type: str
+    enabled: bool
+    quiet_hours_start: Optional[str] = None
+    quiet_hours_end: Optional[str] = None
+    push_enabled: bool
+
+class AlertSuggestionItem(BaseModel):
+    id: str
+    elder_id: str
+    elder_name: str
+    suggestion_type: str
+    title: str
+    content: str
+    priority: str
+    created_at: datetime
+    read: bool
+
+class AlertSuggestionsResponse(BaseModel):
+    suggestions: List[AlertSuggestionItem]
+    total: int
+
+class ExportReportRequest(BaseModel):
+    elder_id: str
+    report_type: str
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+
+class ExportReportResponse(BaseModel):
+    success: bool
+    download_url: str
+    expires_in: int
