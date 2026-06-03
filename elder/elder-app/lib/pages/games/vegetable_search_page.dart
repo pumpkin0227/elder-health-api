@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -34,16 +35,37 @@ class _VegetableSearchGame extends StatefulWidget {
 }
 
 class _VegetableSearchGameState extends State<_VegetableSearchGame> {
-  final List<Map<String, dynamic>> _allVegetables = [
-    {'name': '苹果', 'emoji': '🍎', 'isTarget': false},
-    {'name': '胡萝卜', 'emoji': '🥕', 'isTarget': true},
-    {'name': '香蕉', 'emoji': '🍌', 'isTarget': false},
-    {'name': '西红柿', 'emoji': '🍅', 'isTarget': false},
-    {'name': '葡萄', 'emoji': '🍇', 'isTarget': false},
-    {'name': '橙子', 'emoji': '🍊', 'isTarget': false},
+  final List<Map<String, dynamic>> _vegetablePool = [
+    {'name': '苹果', 'emoji': '🍎'},
+    {'name': '胡萝卜', 'emoji': '🥕'},
+    {'name': '香蕉', 'emoji': '🍌'},
+    {'name': '西红柿', 'emoji': '🍅'},
+    {'name': '葡萄', 'emoji': '🍇'},
+    {'name': '橙子', 'emoji': '🍊'},
+    {'name': '西兰花', 'emoji': '🥦'},
+    {'name': '黄瓜', 'emoji': '🥒'},
+    {'name': '草莓', 'emoji': '🍓'},
+    {'name': '西瓜', 'emoji': '🍉'},
+    {'name': '柠檬', 'emoji': '🍋'},
+    {'name': '桃子', 'emoji': '🍑'},
+    {'name': '梨', 'emoji': '🍐'},
+    {'name': '樱桃', 'emoji': '🍒'},
+    {'name': '蓝莓', 'emoji': '🫐'},
+    {'name': '菠萝', 'emoji': '🍍'},
+    {'name': '芒果', 'emoji': '🥭'},
+    {'name': '牛油果', 'emoji': '🥑'},
+    {'name': '辣椒', 'emoji': '🌶️'},
+    {'name': '茄子', 'emoji': '🍆'},
+    {'name': '南瓜', 'emoji': '🎃'},
+    {'name': '玉米', 'emoji': '🌽'},
   ];
 
+  int get _targetCount =>
+      _gameVegetables.where((veg) => veg['isTarget']).length;
+
   late List<Map<String, dynamic>> _gameVegetables;
+  late String _targetVegetableName;
+  late String _targetVegetableEmoji;
   int _score = 0;
   int _correctClicks = 0;
   int _totalClicks = 0;
@@ -64,12 +86,7 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
   }
 
   void _initGame() {
-    if (_allVegetables.isEmpty) {
-      _gameVegetables = [];
-    } else {
-      _gameVegetables =
-          _allVegetables.map((veg) => Map<String, dynamic>.from(veg)).toList();
-    }
+    _generateRandomGame();
     _score = 0;
     _correctClicks = 0;
     _totalClicks = 0;
@@ -77,7 +94,39 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
     _isPlaying = false;
   }
 
+  void _generateRandomGame() {
+    final random = Random();
+    final shuffledPool = List<Map<String, dynamic>>.from(_vegetablePool)
+      ..shuffle(random);
+
+    _targetVegetableName = shuffledPool[0]['name'];
+    _targetVegetableEmoji = shuffledPool[0]['emoji'];
+
+    final selectedVegetables = shuffledPool.take(7).toList();
+
+    _gameVegetables = [];
+    for (int i = 0; i < 9; i++) {
+      if (i < selectedVegetables.length) {
+        _gameVegetables.add({
+          ...selectedVegetables[i],
+          'isTarget': selectedVegetables[i]['name'] == _targetVegetableName,
+          'isFound': false,
+        });
+      } else {
+        _gameVegetables.add({
+          'name': _targetVegetableName,
+          'emoji': _targetVegetableEmoji,
+          'isTarget': true,
+          'isFound': false,
+        });
+      }
+    }
+
+    _gameVegetables.shuffle(random);
+  }
+
   void _startGame() {
+    _generateRandomGame();
     setState(() {
       _isPlaying = true;
       _score = 0;
@@ -112,14 +161,28 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
     if (_gameVegetables[index]['isTarget']) {
       HapticFeedback.heavyImpact();
       setState(() {
-        _score += 10;
+        _score += 30;
         _correctClicks++;
         _gameVegetables[index]['isFound'] = true;
       });
+      _checkWinCondition();
     } else {
       setState(() {
-        _score = _score - 5 < 0 ? 0 : _score - 5;
+        _score = _score - 10 < 0 ? 0 : _score - 10;
       });
+    }
+  }
+
+  void _checkWinCondition() {
+    final allFound = _gameVegetables
+        .every((veg) => !veg['isTarget'] || (veg['isFound'] ?? false));
+    if (allFound && _isPlaying) {
+      final accuracy =
+          _totalClicks > 0 ? (_correctClicks / _totalClicks * 100).round() : 0;
+      if (accuracy == 100) {
+        _score += 10;
+      }
+      _endGame();
     }
   }
 
@@ -134,6 +197,8 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
   void _showCompletionDialog() {
     final accuracy =
         _totalClicks > 0 ? (_correctClicks / _totalClicks * 100).round() : 0;
+    final baseScore = _correctClicks * 30;
+    final perfectBonus = accuracy == 100 ? 10 : 0;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -155,7 +220,42 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
               '得分: $_score',
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.green[50],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '得分明细:',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('找到目标'),
+                      Text('$baseScore 分 (${_correctClicks}×30)'),
+                    ],
+                  ),
+                  if (perfectBonus > 0) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('完美奖励'),
+                        Text('+10 分 (100%正确率)'),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               '正确点击: $_correctClicks',
               style: const TextStyle(fontSize: 20),
@@ -214,9 +314,9 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.orange, width: 2),
           ),
-          child: const Text(
-            '请点击所有的胡萝卜',
-            style: TextStyle(
+          child: Text(
+            '请在30秒内找到所有的${_targetVegetableEmoji}${_targetVegetableName}！\n共有 $_targetCount 个',
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Color(0xFFE65100),
@@ -316,10 +416,10 @@ class _VegetableSearchGameState extends State<_VegetableSearchGame> {
         duration: const Duration(milliseconds: 300),
         child: Container(
           decoration: BoxDecoration(
-            color: isTarget ? Colors.orange[100] : Colors.green[100],
+            color: Colors.green[100],
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isTarget ? Colors.orange : Colors.green,
+              color: Colors.green,
               width: 2,
             ),
             boxShadow: [

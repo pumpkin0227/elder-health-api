@@ -36,80 +36,90 @@ class _ReactionTestPageState extends State<ReactionTestPage> {
         title: const Text('反应测试'),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 32),
-            Text(
-              status,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 48),
-            GestureDetector(
-              onTap: () => _handleTap(),
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  color: buttonColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.3),
-                      spreadRadius: 4,
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Expanded(
                 child: Center(
-                  child: Text(
-                    isGreen ? '点击!' : '等待',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        status,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 48),
+                      GestureDetector(
+                        onTap: () => _handleTap(),
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            color: buttonColor,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.3),
+                                spreadRadius: 4,
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              isGreen ? '点击!' : '等待',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      Text(
+                        '有效尝试: $validAttempts/$totalAttempts',
+                        style: const TextStyle(
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        '抢跑次数: $prematureCount',
+                        style: const TextStyle(
+                          fontSize: 16,
+                        ),
+                      ),
+                      if (reactionTimes.isNotEmpty)
+                        Text(
+                          '平均反应时间: ${reactionTimes.reduce((a, b) => a + b) ~/ reactionTimes.length}ms',
+                          style: const TextStyle(
+                            fontSize: 16,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              '有效尝试: $validAttempts/$totalAttempts',
-              style: const TextStyle(
-                fontSize: 16,
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => _startTest(),
+                child: const Text('开始测试'),
               ),
-            ),
-            Text(
-              '抢跑次数: $prematureCount',
-              style: const TextStyle(
-                fontSize: 16,
-              ),
-            ),
-            if (reactionTimes.isNotEmpty)
-              Text(
-                '平均反应时间: ${reactionTimes.reduce((a, b) => a + b) ~/ reactionTimes.length}ms',
-                style: const TextStyle(
-                  fontSize: 16,
+              if (isUploading)
+                const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: CircularProgressIndicator(),
                 ),
-              ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: () => _startTest(),
-              child: const Text('开始测试'),
-            ),
-            if (isUploading)
-              const Padding(
-                padding: EdgeInsets.only(top: 16),
-                child: CircularProgressIndicator(),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

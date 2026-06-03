@@ -5,6 +5,8 @@ import 'package:elder_app/pages/health_management/health_management_page.dart';
 import 'package:elder_app/pages/games/games_page.dart';
 import 'package:elder_app/pages/voice_diary/voice_diary_page.dart';
 import 'package:elder_app/pages/health_assistant/health_assistant_page.dart';
+import 'package:elder_app/pages/health_assistant/settings_page.dart';
+import 'package:elder_app/pages/auth/login_page.dart';
 import 'package:elder_app/services/health_care_assistant.dart';
 import 'package:elder_app/services/tts_service.dart';
 import 'package:geolocator/geolocator.dart';
@@ -186,6 +188,78 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  void _navigateToSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SettingsPage()),
+    );
+  }
+
+  void _showNotificationSettings() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('通知设置'),
+        content: const Text('您可以在系统设置中管理通知权限。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSecuritySettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+    );
+  }
+
+  void _showHelp() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('使用帮助'),
+        content: const SingleChildScrollView(
+          child: Text(
+            '欢迎使用智能健康助手！\n\n'
+            '1. 首页：查看问候语和快捷功能入口\n'
+            '2. 快捷功能：访问AR步态分析、健康管理、认知训练等功能\n'
+            '3. 健康贴士：获取每日健康建议\n'
+            '4. 位置：查看当前位置信息\n'
+            '5. 我的：管理个人信息和设置\n\n'
+            '如有疑问，请联系客服支持。',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAbout() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('关于'),
+        content: const Text('智能健康助手 v1.0.0\n\n专为老年人设计的健康管理应用'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -219,7 +293,9 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: SafeArea(
+        child: _buildBottomNavigationBar(),
+      ),
     );
   }
 
@@ -1085,25 +1161,29 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Column(
         children: [
-          _buildSettingsItem(Icons.settings, '设置', '个性化设置'),
+          _buildSettingsItem(
+              Icons.settings, '设置', '个性化设置', () => _navigateToSettings()),
           const SizedBox(height: 12),
-          _buildSettingsItem(Icons.notifications, '通知', '消息提醒设置'),
+          _buildSettingsItem(Icons.notifications, '通知', '消息提醒设置',
+              () => _showNotificationSettings()),
           const SizedBox(height: 12),
-          _buildSettingsItem(Icons.shield, '安全', '账号安全'),
+          _buildSettingsItem(
+              Icons.shield, '安全', '账号安全', () => _showSecuritySettings()),
           const SizedBox(height: 12),
-          _buildSettingsItem(Icons.help, '帮助', '使用帮助'),
+          _buildSettingsItem(Icons.help, '帮助', '使用帮助', () => _showHelp()),
           const SizedBox(height: 12),
-          _buildSettingsItem(Icons.info, '关于', '版本信息'),
+          _buildSettingsItem(Icons.info, '关于', '版本信息', () => _showAbout()),
         ],
       ),
     );
   }
 
-  Widget _buildSettingsItem(IconData icon, String title, String description) {
+  Widget _buildSettingsItem(
+      IconData icon, String title, String description, VoidCallback onPressed) {
     return SizedBox(
       height: 72,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(

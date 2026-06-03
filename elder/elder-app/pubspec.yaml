@@ -22,6 +22,7 @@ dependencies:
   google_mlkit_pose_detection: ^0.13.0
   vibration: ^3.0.0
   flutter_tts: ^4.0.2
+  audioplayers: ^5.2.1
   shared_preferences: ^2.2.2
   http: ^1.0.0
   permission_handler: ^11.0.0
@@ -52,3 +53,4 @@ flutter:
   assets:
     - assets/
     - assets/models/
+    - assets/audio/

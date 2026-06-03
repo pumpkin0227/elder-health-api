@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class SoundMemoryPage extends StatefulWidget {
   const SoundMemoryPage({super.key});
@@ -9,7 +12,16 @@ class SoundMemoryPage extends StatefulWidget {
 }
 
 class _SoundMemoryPageState extends State<SoundMemoryPage> {
-  final List<String> _soundNames = ['猫叫', '狗吠', '门铃', '水滴', '鸟叫', '风声'];
+  final List<String> _soundNames = [
+    '猫叫',
+    '狗吠',
+    '门铃',
+    '水滴',
+    '鸟叫',
+    '风声',
+    '青蛙',
+    '雷声'
+  ];
   final List<Color> _buttonColors = [
     Colors.red,
     Colors.blue,
@@ -17,21 +29,42 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
     Colors.yellow,
     Colors.purple,
     Colors.orange,
+    Colors.cyan,
+    Colors.pink,
   ];
-  
+  final List<String> _audioFiles = [
+    'cat.mp3',
+    'dog.mp3',
+    'bell.mp3',
+    'water.mp3',
+    'bird.mp3',
+    'wind.mp3',
+    'frog.mp3',
+    'thunder.mp3',
+  ];
+
   List<int> _sequence = [];
   List<int> _userSequence = [];
+  List<int> _buttonOrder = [];
   int _score = 0;
   int _level = 1;
   int _sequenceLength = 2;
   bool _isPlaying = false;
   bool _isUserTurn = false;
-  int _soundCount = 2;
+  int _soundCount = 4;
+  late AudioPlayer _audioPlayer;
+  final Random _random = Random();
 
   @override
   void initState() {
     super.initState();
+    _initAudio();
     _initGame();
+  }
+
+  Future<void> _initAudio() async {
+    _audioPlayer = AudioPlayer();
+    await _audioPlayer.setReleaseMode(ReleaseMode.stop);
   }
 
   void _initGame() {
@@ -42,7 +75,13 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
     _sequenceLength = 2;
     _isPlaying = false;
     _isUserTurn = false;
+    _shuffleButtons();
     setState(() {});
+  }
+
+  void _shuffleButtons() {
+    _buttonOrder = List.generate(_soundCount, (index) => index);
+    _buttonOrder.shuffle(_random);
   }
 
   void _startRound() {
@@ -53,9 +92,8 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
       _isUserTurn = false;
     });
 
-    final random = DateTime.now().millisecondsSinceEpoch;
     for (int i = 0; i < _sequenceLength; i++) {
-      _sequence.add((random + i) % _soundCount);
+      _sequence.add(_random.nextInt(_soundCount));
     }
 
     _playSequence();
@@ -76,18 +114,27 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
 
   void _highlightButton(int index) {
     HapticFeedback.lightImpact();
+    _playSound(index);
     setState(() {});
     Future.delayed(const Duration(milliseconds: 300), () {
       setState(() {});
     });
   }
 
+  Future<void> _playSound(int index) async {
+    if (index < _audioFiles.length) {
+      await _audioPlayer.play(AssetSource('audio/${_audioFiles[index]}'));
+    }
+  }
+
   void _onButtonPressed(int index) {
     if (!_isUserTurn || _isPlaying) return;
 
     HapticFeedback.lightImpact();
+    _playSound(_buttonOrder[index]);
+
     setState(() {
-      _userSequence.add(index);
+      _userSequence.add(_buttonOrder[index]);
     });
 
     final currentIndex = _userSequence.length - 1;
@@ -103,6 +150,7 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
         _level++;
         _sequenceLength++;
         _isUserTurn = false;
+        _shuffleButtons();
       });
       HapticFeedback.heavyImpact();
       _showSuccessDialog();
@@ -232,7 +280,8 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
                 onPressed: _startRound,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF9C27B0),
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -247,14 +296,20 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                  ),
+                  gridDelegate: _soundCount <= 4
+                      ? const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                        )
+                      : const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
                   itemCount: _soundCount,
                   itemBuilder: (context, index) {
-                    return _buildSoundButton(index);
+                    return _buildSoundButton(_buttonOrder[index]);
                   },
                 ),
               ),
@@ -264,18 +319,10 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildDifficultyButton('初阶', () {
-                    setState(() {
-                      _soundCount = 2;
-                      _initGame();
-                    });
-                  }),
-                  _buildDifficultyButton('进阶', () {
-                    setState(() {
-                      _soundCount = 4;
-                      _initGame();
-                    });
-                  }),
+                  _buildDifficultyButton('初阶', 2, _soundCount == 2),
+                  _buildDifficultyButton('进阶', 4, _soundCount == 4),
+                  _buildDifficultyButton('高阶', 6, _soundCount == 6),
+                  _buildDifficultyButton('专家', 8, _soundCount == 8),
                 ],
               ),
             ),
@@ -364,19 +411,28 @@ class _SoundMemoryPageState extends State<SoundMemoryPage> {
     );
   }
 
-  Widget _buildDifficultyButton(String label, VoidCallback onPressed) {
+  Widget _buildDifficultyButton(String label, int count, bool isSelected) {
     return ElevatedButton(
-      onPressed: onPressed,
+      onPressed: () {
+        setState(() {
+          _soundCount = count;
+          _initGame();
+        });
+      },
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF9C27B0),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        backgroundColor:
+            isSelected ? const Color(0xFF7B1FA2) : const Color(0xFF9C27B0),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 18, color: Colors.white),
+        style: TextStyle(
+            fontSize: 14,
+            color: Colors.white,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
       ),
     );
   }
